@@ -15,11 +15,11 @@ else:
     limit = 5
     st.sidebar.write(f"Mode Tamu! Sisa: {limit - st.session_state.chat_count}")
     if st.sidebar.button("Login Google - Dapet 50 Chat!"):
-        st.login()
+        st.login("google")
 
 if st.session_state.chat_count >= limit:
     st.warning("⚠️ Chat kamu habis! Login buat dapet 50 chat!")
-    st.button("Login dengan Google", on_click=st.login)
+    st.button("Login dengan Google", on_click=lambda: st.login("google"))
     st.stop()
 GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"

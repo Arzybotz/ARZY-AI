@@ -28,7 +28,7 @@ else:
 if "user" not in st.session_state and st.session_state.chat_count >= limit:
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        st.image("logo.png", width=150)
+        st.image("logoArzyAI.png", width=150)
         st.markdown("<h1 style='text-align:center;'>ARZY AI</h1>", unsafe_allow_html=True)
         st.markdown("<p style='text-align:center;'>Welcome back!</p>", unsafe_allow_html=True)
 

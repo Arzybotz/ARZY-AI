@@ -8,12 +8,12 @@ if "chat_count" not in st.session_state:
 
 if st.user.is_logged_in:
     limit = 50
-    st.sidebar.success(f"Halo, {st.user.name}! 👋 Sisa: {limit - st.session_state.chat_count}")
+    st.sidebar.write(f"Halo, {st.user.name}! 👋 Sisa: {limit - st.session_state.chat_count}")
     if st.sidebar.button("Logout"):
         st.logout()
 else:
     limit = 5
-    st.sidebar.info(f"Mode Tamu! Sisa: {limit - st.session_state.chat_count}")
+    st.sidebar.write(f"Mode Tamu! Sisa: {limit - st.session_state.chat_count}")
     if st.sidebar.button("Login Google - Dapet 50 Chat!"):
         st.login()
 

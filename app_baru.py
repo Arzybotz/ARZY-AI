@@ -3,21 +3,21 @@ import streamlit as st
 import requests
 import base64
 from supabase import create_client
+
 st.markdown("""
 <style>
 /* Tombol Login dibikin SAMA PERSIS kayak + Chat Baru */
 div[data-testid="stMain"] div.stButton > button {
     background-color: white !important;
-    color: black !important;
     border: 1px solid #E5E5E5 !important;
     border-radius: 10px !important;
-    font-weight: normal !important;
 }
-div[data-testid="stMain"] div.stButton > button p {
+div[data-testid="stMain"] div.stButton > button * {
     color: black !important;
 }
 </style>
 """, unsafe_allow_html=True)
+
 # Koneksi Supabase
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
@@ -32,6 +32,14 @@ if "user" in st.session_state:
     if st.sidebar.button("Logout"):
         del st.session_state.user
         st.rerun()
+
+    # ADMIN DASHBOARD - Cuma muncul kalo login pake admin
+    if st.session_state.user == "admin":
+        st.sidebar.markdown("---")
+        st.sidebar.markdown("### 📊 Admin Dashboard")
+        logs = supabase.table("login_logs").select("*").order("login_at", desc=True).limit(10).execute()
+        for log in logs.data:
+            st.sidebar.write(f"{log['username']} - {log['login_at']}")
 else:
     # MODE TAMU
     limit = 5
@@ -44,22 +52,22 @@ if "user" not in st.session_state and st.session_state.chat_count >= limit:
     with col2:
         st.image("logoArzyAI.png", width=150)
         st.markdown("<h1 style='text-align:center;'>ARZY AI</h1>", unsafe_allow_html=True)
-        st.markdown("<p style='text-align:center;'>Welcome back!</p>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center;'>Login - Dapet 50 Chat Gratis!</p>", unsafe_allow_html=True)
 
         username = st.text_input("Username", placeholder="Username")
         password = st.text_input("Password", type="password", placeholder="Password")
         
-        if st.button("Login", use_container_width=True):
+        if st.button("Login - Dapet 50 Chat! 🚀", use_container_width=True):
             result = supabase.table("users").select("*").eq("username", username).eq("password", password).execute()
             if result.data:
                 st.session_state.user = username
                 st.session_state.chat_count = 0
+                supabase.table("login_logs").insert({"username": username}).execute()
                 st.success("Login berhasil!")
                 st.rerun()
             else:
                 st.error("Username / Password salah!")
     st.stop()
-
 GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 

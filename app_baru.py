@@ -12,7 +12,6 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
-# ===== CSS - SEMBUNYIIN NAVIGASI BAWAAN + BUBBLE CHAT =====
 st.markdown("""
 <style>
 [data-testid="stSidebarNav"] {display: none !important;}
@@ -84,7 +83,7 @@ def simpan_ke_history():
         st.session_state.history.insert(0, {"title": judul, "chat": list(st.session_state.chat)})
         st.session_state.active = 0
 
-# ===== SIDEBAR - CUMA 1x! UDAH GABUNG SAMA HISTORY! GAK ADA JELAJAH / PERPUSTAKAAN! =====
+# ===== SIDEBAR - CUMA 1x! =====
 with st.sidebar:
     c1, c2, c3 = st.columns([1, 2, 1])
     with c2:
@@ -92,7 +91,7 @@ with st.sidebar:
     st.markdown("<p style='text-align:center; font-weight:bold; font-size:20px; margin-top:-10px;'>ARZY AI</p>", unsafe_allow_html=True)
     st.markdown("---")
     if st.session_state.is_guest:
-        st.markdown(f"**Mode Tamu • Sisa {5 - st.session_state.chat_count} Chat**")
+        st.markdown(f"**Mode Tamu • Sisa {10 - st.session_state.chat_count} Chat**")
         if st.button("Login • Dapatkan 50 Chat", use_container_width=True, type="primary"):
             st.session_state.show_login = True
             st.session_state.show_register = False
@@ -170,9 +169,8 @@ with st.sidebar:
         st.session_state.show_login = False
         st.session_state.show_register = False
         st.rerun()
-    # JELAJAH & PERPUSTAKAAN UDAH DIHAPUS! JANGAN DITAMBAH LAGI!
 
-# ===== LUPA SANDI OTP =====
+# ===== LUPA SANDI OTP - PASSWORD MINIMAL 8! =====
 if st.session_state.show_lupa:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
@@ -185,9 +183,12 @@ if st.session_state.show_lupa:
             st.session_state.otp_kode = str(random.randint(100000, 999999))
             st.success(f"Kode OTP terkirim ke {kontak} ! (Contoh: {st.session_state.otp_kode})")
         otp_input = st.text_input("Masukkan Kode OTP", placeholder="6 digit")
-        new_pass = st.text_input("Password Baru", type="password")
+        new_pass = st.text_input("Password Baru", type="password", placeholder="Minimal 8 huruf")
+        st.caption("Password minimal 8 huruf")
         if st.button("Reset Password", use_container_width=True, type="primary"):
-            if otp_input == st.session_state.otp_kode and otp_input != "":
+            if len(new_pass) < 8:
+                st.error("Password baru minimal 8 huruf!")
+            elif otp_input == st.session_state.otp_kode and otp_input != "":
                 try:
                     supabase.table("users").update({"password": new_pass}).eq("email", kontak).execute()
                 except:
@@ -242,7 +243,7 @@ if st.session_state.show_login:
             st.rerun()
     st.stop()
 
-# ===== DAFTAR =====
+# ===== DAFTAR - USERNAME MINIMAL 5, PASSWORD MINIMAL 8! =====
 if st.session_state.show_register:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
@@ -250,12 +251,19 @@ if st.session_state.show_register:
         with c2:
             st.image("logoArzyAI.png", width=150)
         st.markdown("### Daftar Akun Baru")
-        new_user = st.text_input("Username Baru", placeholder="Bikin username")
+        new_user = st.text_input("Username Baru", placeholder="Minimal 5 huruf, contoh: arzy123")
         new_email = st.text_input("Email / Nomor HP", placeholder="Buat reset OTP kalo lupa sandi")
-        new_pass = st.text_input("Password Baru", type="password", placeholder="Bikin password")
+        new_pass = st.text_input("Password Baru", type="password", placeholder="Minimal 8 huruf")
+        st.caption("Username minimal 5 huruf • Password minimal 8 huruf")
         if st.button("Daftar Sekarang", use_container_width=True, type="primary"):
             if not new_user or not new_pass:
                 st.error("Isi dulu username + passwordnya!")
+            elif len(new_user) < 5:
+                st.error("Username minimal 5 huruf! Contoh: arzy123, budi123")
+            elif len(new_pass) < 8:
+                st.error("Password minimal 8 huruf!")
+            elif " " in new_user:
+                st.error("Username gak boleh ada spasi!")
             else:
                 try:
                     supabase.table("users").insert({"username": new_user, "password": new_pass, "email": new_email}).execute()
@@ -271,14 +279,14 @@ if st.session_state.show_register:
             st.rerun()
     st.stop()
 
-# ===== KALO TAMU ABIS 5 CHAT =====
-if st.session_state.is_guest and st.session_state.chat_count >= 5:
+# ===== KALO TAMU ABIS 10 CHAT =====
+if st.session_state.is_guest and st.session_state.chat_count >= 10:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
         c1, c2, c3 = st.columns([1, 2, 1])
         with c2:
             st.image("logoArzyAI.png", width=150)
-        st.markdown("<p style='text-align:center;'><b>Chat Gratis Kamu Abis! Login biar dapet 50 Chat!</b></p>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center;'><b>10 Chat Gratis Kamu Abis! Login biar dapet 50 Chat!</b></p>", unsafe_allow_html=True)
         if st.button("Login Sekarang", use_container_width=True, type="primary"):
             st.session_state.show_login = True
             st.rerun()
@@ -314,7 +322,7 @@ def tanya_gambar(prompt, img_b64):
             continue
     return "Maaf, Key kamu belum bisa baca gambar. Coba ketik aja isi gambarnya!"
 
-# ===== CHAT UTAMA - CUMA 1x! GAK ADA SIDEBAR LAGI DI SINI! =====
+# ===== CHAT UTAMA =====
 st.markdown("## ARZY AI")
 if not st.session_state.chat:
     st.markdown(f'<div class="ai-row">{logo_bulat(40)}<div class="ai-bubble">Halo! Saya ARZY AI, mau nanya apa hari ini?</div></div>', unsafe_allow_html=True)

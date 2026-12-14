@@ -5,12 +5,16 @@ import base64
 from supabase import create_client
 st.markdown("""
 <style>
-/* CUMA tombol di tengah (Login) yang item */
+/* Tombol Login dibikin SAMA PERSIS kayak + Chat Baru */
 div[data-testid="stMain"] div.stButton > button {
-    background-color: #000000 !important;
-    color: white !important;
+    background-color: white !important;
+    color: black !important;
+    border: 1px solid #E5E5E5 !important;
     border-radius: 10px !important;
-    font-weight: bold !important;
+    font-weight: normal !important;
+}
+div[data-testid="stMain"] div.stButton > button p {
+    color: black !important;
 }
 </style>
 """, unsafe_allow_html=True)

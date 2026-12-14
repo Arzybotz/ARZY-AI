@@ -1,28 +1,30 @@
 import os, streamlit as st, requests, base64, random
 from supabase import create_client
-st.set_page_config(page_title="ARZY AI", page_icon="logo.png.jpeg", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="ARZY AI", page_icon="logo.png.jpeg", layout="wide", initial_sidebar_state="expanded")
 GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 st.markdown("""
 <style>
-.stApp, .block-container { background:#000000 !important; padding-top:10px !important; }
-h1,h2,h3,p,span,label { color:white !important; }
-[data-testid="stSidebar"] { background:#171717 !important; }
-[data-testid="stSidebar"] button { background:transparent !important; color:white !important; border:none !important; text-align:left !important; }
-[data-testid="stSidebar"] button:hover { background:#2F2F2F !important; border-radius:10px !important; }
-.judul { color:white; font-size:34px; font-weight:700; text-align:center; margin-top:140px; white-space:nowrap; }
-.sub { color:#AAAAAA; font-size:17px; text-align:center; margin-top:12px; }
-/* INPUT BAR PIL KAYAK GAMBAR 1 */
-[data-testid="stKey-bar_chat"] { background:#2F2F2F !important; border-radius:30px !important; padding:6px 8px !important; }
-[data-testid="stKey-bar_chat"] [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; display:flex !important; align-items:center !important; gap:5px !important; }
-[data-testid="stKey-bar_chat"] [data-testid="column"] { min-width:0px !important; }
-[data-testid="stKey-bar_chat"] input { background:transparent !important; color:white !important; border:none !important; box-shadow:none !important; font-size:16px !important; }
-[data-testid="stKey-bar_chat"] button { border-radius:50% !important; border:none !important; }
-[data-testid="stKey-btn_plus"] button { background:#555555 !important; color:black !important; width:42px !important; height:42px !important; font-size:20px !important; }
+.stApp, .block-container { background:#000000 !important; }
+[data-testid="stSidebar"] { background:#000000 !important; border-right:1px solid #222 !important; }
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label { color:white !important; }
+/* Tombol sidebar - kotak outline kayak gambar */
+[data-testid="stSidebar"] button { background:transparent !important; color:white !important; border:1px solid #333 !important; border-radius:10px !important; text-align:left !important; padding:12px 14px !important; font-size:15px !important; }
+/* Login - Biru kayak gambar */
+[data-testid="stSidebar"] button[kind="primary"] { background:#2A4A8F !important; border:none !important; }
+/* Toggle Obrolan Sementara - Hijau */
+[data-testid="stToggle"] [data-testid="stWidgetLabel"] p { font-size:15px !important; }
+.judul { color:white; font-size:36px; font-weight:700; text-align:center; margin-top:180px; white-space:nowrap; }
+.sub { color:#888888; font-size:17px; text-align:center; margin-top:12px; }
+/* Input bar - Pill abu kayak gambar */
+[data-testid="stKey-bar"] { background:#2F2F2F !important; border-radius:30px !important; padding:6px 8px !important; }
+[data-testid="stKey-bar"] [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; display:flex !important; align-items:center !important; gap:5px !important; }
+[data-testid="stKey-bar"] [data-testid="column"] { min-width:0px !important; }
+[data-testid="stKey-bar"] input { background:transparent !important; color:white !important; border:none !important; box-shadow:none !important; font-size:16px !important; }
+[data-testid="stKey-bar"] button { border-radius:50% !important; border:none !important; }
 [data-testid="stKey-btn_kirim"] button { background:#2B7FFF !important; color:white !important; width:50px !important; height:50px !important; font-size:22px !important; }
-[data-testid="stKey-mic"] [data-testid="stAudioInput"] { background:transparent !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -34,15 +36,15 @@ if "is_guest" not in st.session_state: st.session_state.is_guest = True
 if "user" not in st.session_state: st.session_state.user = "Tamu"; st.session_state.email = ""
 if "otp_kode" not in st.session_state: st.session_state.otp_kode = ""
 if "chat" not in st.session_state: st.session_state.chat = []
-if "history" not in st.session_state: st.session_state.history = [{"title":"Hapus Tanda Merah","chat":[]},{"title":"Jawab Soal Gambar","chat":[]},{"title":"Mewarnai Gambar Acuan","chat":[]},{"title":"Kartu Ucapan Ulang Tahun","chat":[]}]
+if "history" not in st.session_state: st.session_state.history = [{"title":"Tips belajar Python","chat":[]},{"title":"Resep nasi goreng cepat","chat":[]},{"title":"Ide konten Instagram","chat":[]}]
 if "active" not in st.session_state: st.session_state.active = -1
 if "file_teks" not in st.session_state: st.session_state.file_teks = ""
 if "img_b64" not in st.session_state: st.session_state.img_b64 = ""
 if "img_preview" not in st.session_state: st.session_state.img_preview = None
 if "sementara" not in st.session_state: st.session_state.sementara = True
-if "open_gambar" not in st.session_state: st.session_state.open_gambar = False
 if "last_audio_id" not in st.session_state: st.session_state.last_audio_id = None
 if "show_camera" not in st.session_state: st.session_state.show_camera = False
+if "profile_pic" not in st.session_state: st.session_state.profile_pic = None
 
 def simpan():
     if st.session_state.sementara: return
@@ -53,20 +55,51 @@ def simpan():
     else:
         st.session_state.history.insert(0, {"title": j, "chat": list(st.session_state.chat)}); st.session_state.active = 0
 
+# ===== SIDEBAR PERSIS GAMBAR =====
 with st.sidebar:
-    st.markdown("<h1 style='font-size:32px; font-weight:800;'>✨ ARZY AI</h1>", unsafe_allow_html=True)
-    if st.button("✏️  Obrolan baru", use_container_width=True): simpan(); st.session_state.chat = []; st.session_state.active = -1; st.rerun()
-    if st.button("🖼️  Gambar", use_container_width=True): st.session_state.open_gambar = True; st.rerun()
-    if st.button("📚  Pustaka", use_container_width=True): st.toast("Pustaka: Lihat riwayat gambar!")
-    if st.button("🧩  Plugin", use_container_width=True): st.toast("Plugin segera hadir! 😊")
-    if st.button("•••  Lainnya", use_container_width=True): st.session_state.show_login = True; st.rerun()
-    st.markdown("<p style='color:#888; font-size:14px; margin-top:20px;'>Terbaru</p>", unsafe_allow_html=True)
+    # 1. ARZY AI
+    st.markdown("<h1 style='font-size:36px; font-weight:800; color:white; margin-bottom:15px;'>✨ ARZY AI</h1>", unsafe_allow_html=True)
+    # 2. Mode Tamu pill
+    st.markdown(f"<p style='background:#222; border-radius:20px; padding:8px 14px; font-size:13px; text-align:center; color:#AAAAAA;'>Mode Tamu • Sisa {10 - st.session_state.chat_count} Chat</p>", unsafe_allow_html=True)
+    # 3. Login biru
+    if st.button("↩️  Login • Dapatkan 50 Chat", use_container_width=True, type="primary"): st.session_state.show_login = True; st.rerun()
+    # 4. Daftar
+    if st.button("Daftar Akun Baru", use_container_width=True): st.session_state.show_register = True; st.rerun()
+    # 5. Obrolan Baru
+    if st.button("＋  Obrolan Baru", use_container_width=True):
+        simpan(); st.session_state.chat = []; st.session_state.active = -1; st.session_state.file_teks = ""; st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.rerun()
+    # 6. Gambar
+    if st.button("🖼️  Gambar", use_container_width=True):
+        g = st.file_uploader("Pilih Gambar", type=["png","jpg","jpeg"], key="gambar_sidebar")
+        if g is not None: st.session_state.img_b64 = base64.b64encode(g.getvalue()).decode(); st.session_state.img_preview = g.getvalue(); st.rerun()
+    # 7. Obrolan Sementara - Toggle hijau ON kayak gambar!
+    st.session_state.sementara = st.toggle("Obrolan Sementara", value=st.session_state.sementara)
+    # 8. Hari ini / Terbaru
+    st.markdown("<p style='color:#888; font-size:14px; margin-top:15px;'>Hari ini / Terbaru</p>", unsafe_allow_html=True)
     for i, h in enumerate(st.session_state.history):
-        if st.button(f"🕒 {h['title']}", key=f"open_{i}", use_container_width=True): st.session_state.chat = list(h["chat"]); st.session_state.active = i; st.rerun()
-    st.markdown("---")
-    st.markdown(f"<div style='display:flex; align-items:center; gap:10px;'><div style='background:#E53935; color:white; width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:bold;'>Z</div><div><p style='margin:0; font-weight:600;'>{st.session_state.user if st.session_state.user != 'Tamu' else 'Zyy Azza'} Gratis</p></div></div>", unsafe_allow_html=True)
-    if st.button("Klaim penawaran", use_container_width=True): st.session_state.show_login = True; st.rerun()
+        c1, c2 = st.columns([4, 1])
+        with c1:
+            if st.button(f"💬 {h['title']}", key=f"open_{i}", use_container_width=True):
+                st.session_state.chat = list(h["chat"]); st.session_state.active = i; st.rerun()
+        with c2:
+            if st.button("🗑️", key=f"del_{i}"): st.session_state.history.pop(i); st.rerun()
+    st.markdown("<div style='height:30px;'></div>", unsafe_allow_html=True)
+    # 9. Profil Budi
+    col_f, col_n = st.columns([1, 2.5])
+    with col_f:
+        if st.session_state.profile_pic: st.image(st.session_state.profile_pic, width=50)
+        else: st.image("logo.png.jpeg", width=50)
+    with col_n: st.markdown(f"<p style='font-size:18px; font-weight:600; margin:0; padding-top:10px;'>{st.session_state.user if st.session_state.user != 'Tamu' else 'Budi'}</p>", unsafe_allow_html=True)
+    # 10. Ganti Akun / Logout / Lupa Sandi
+    if st.button("⇄  Ganti Akun", use_container_width=True): st.session_state.show_login = True; st.rerun()
+    if st.button("↩️  Logout", use_container_width=True):
+        st.session_state.user = "Tamu"; st.session_state.email = ""; st.session_state.is_guest = True; st.session_state.profile_pic = None; st.session_state.chat_count = 0; st.session_state.chat = []; st.rerun()
+    if st.button("🔒  Lupa Sandi • Reset via OTP", use_container_width=True): st.session_state.show_lupa = True; st.rerun()
+    # Ganti foto profil
+    foto = st.file_uploader("Ganti Foto Profil", type=["png","jpg","jpeg"])
+    if foto: st.session_state.profile_pic = foto; st.rerun()
 
+# ===== LOGIN / DAFTAR / LUPA =====
 if st.session_state.show_lupa:
     c1,c2,c3 = st.columns([1,1.2,1])
     with c2:
@@ -133,20 +166,10 @@ def tanya_gambar(prompt, img_b64):
         except: continue
     return "Maaf, Key belum bisa baca gambar!"
 
-# ===== HEADER KAYAK GAMBAR 2 =====
-ck, cn = st.columns([1, 1.3])
-with ck:
-    try:
-        with open("logo.png.jpeg", "rb") as f: b64_logo = base64.b64encode(f.read()).decode()
-        st.markdown(f"""<div style="display:flex; align-items:center; gap:8px;"><div style="width:42px; height:42px; border-radius:50%; overflow:hidden; background:white; display:flex; align-items:center; justify-content:center;"><img src="data:image/jpeg;base64,{b64_logo}" style="width:42px; height:42px; object-fit:cover;"></div><p style="font-size:16px; font-weight:700; margin:0; color:white;">ARZY AI</p></div>""", unsafe_allow_html=True)
-    except: st.markdown("<p style='font-weight:700;'>✨ ARZY AI</p>", unsafe_allow_html=True)
-with cn:
-    st.session_state.sementara = st.toggle("👻 Obrolan Sementara", value=st.session_state.sementara, key="toggle_atas")
-    st.caption("ON - Chat tidak disimpan" if st.session_state.sementara else "OFF - Chat disimpan")
-
+# ===== MAIN PERSIS GAMBAR KANAN =====
 if not st.session_state.chat:
     st.markdown("<div class='judul'>Mulai dari mana?</div>", unsafe_allow_html=True)
-    st.markdown("<div class='sub'>Halo! Saya ARZY AI</div>", unsafe_allow_html=True)
+    st.markdown("<div class='sub'>Halo Saya ARZY AI</div>", unsafe_allow_html=True)
 else:
     for m in st.session_state.chat:
         if m["role"] == "user":
@@ -163,11 +186,7 @@ else:
                 if st.button("👎", key=f"d{m['content'][:12]}{len(m['content'])}"): st.toast("Oke, aku perbaiki!")
             with cc4:
                 if st.button("↗️", key=f"s{m['content'][:12]}{len(m['content'])}"): st.toast("Link disalin!")
-
 if st.session_state.img_preview is not None: st.image(st.session_state.img_preview, width=150, caption="Gambar siap dikirim!")
-if st.session_state.open_gambar:
-    g = st.file_uploader("Pilih Gambar", type=["png","jpg","jpeg"], key="gambar_sidebar")
-    if g is not None: st.session_state.img_b64 = base64.b64encode(g.getvalue()).decode(); st.session_state.img_preview = g.getvalue(); st.session_state.open_gambar = False; st.rerun()
 if st.session_state.show_camera:
     fc = st.camera_input("📸 Ambil Foto", key="cam_input")
     if fc is not None: st.session_state.img_b64 = base64.b64encode(fc.getvalue()).decode(); st.session_state.img_preview = fc.getvalue(); st.session_state.show_camera = False; st.rerun()
@@ -175,8 +194,8 @@ if st.session_state.show_camera:
 
 st.markdown("<div style='height:180px;'></div>", unsafe_allow_html=True)
 
-# ===== INPUT BAR PIL KAYAK GAMBAR 1 =====
-with st.container(key="bar_chat"):
+# ===== INPUT BAR PERSIS GAMBAR KANAN BAWAH =====
+with st.container(key="bar"):
     c1,c2,c3,c4 = st.columns([0.7, 4, 0.7, 0.8], gap="small")
     with c1:
         with st.popover("➕", use_container_width=True):

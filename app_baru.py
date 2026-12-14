@@ -7,6 +7,15 @@ import random
 
 st.set_page_config(page_title="ARZY AI", page_icon="logo.png.jpeg", layout="wide")
 
+# ===== SEMBUNYIIN NAVIGASI BAWAAN STREAMLIT - YANG BIKIN MUNCUL JELAJAH / PERPUSTAKAAN! =====
+st.markdown("""
+<style>
+[data-testid="stSidebarNav"] {display: none !important;}
+[data-testid="stSidebarNavItems"] {display: none !important;}
+section[data-testid="stSidebar"] > div > div > div > div {padding-top: 0px;}
+</style>
+""", unsafe_allow_html=True)
+
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 # ===== SESSION AWAL =====
@@ -30,7 +39,7 @@ if "otp_kode" not in st.session_state:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# ===== SIDEBAR - DESAIN BARU =====
+# ===== SIDEBAR - DESAIN BARU - UDAH GAK ADA JELAJAH / PERPUSTAKAAN! =====
 with st.sidebar:
     # 1. LOGO ATAS - DI TENGAH! Pake logoArzyAI.png
     c1, c2, c3 = st.columns([1, 2, 1])
@@ -64,7 +73,7 @@ with st.sidebar:
     st.markdown("**Hari ini**")
     st.caption("Belum ada riwayat")
 
-    # 4. PROFIL BAWAH - FOTO + NAMA + GANTI AKUN
+    # 4. PROFIL BAWAH - FOTO + NAMA + GANTI AKUN - GAK ADA JELAJAH / PERPUSTAKAAN LAGI!
     st.markdown("---")
     if not st.session_state.is_guest:
         col_foto, col_nama = st.columns([1, 2])
@@ -121,7 +130,6 @@ if st.session_state.show_lupa:
         new_pass = st.text_input("Password Baru", type="password")
         if st.button("Reset Password", use_container_width=True, type="primary"):
             if otp_input == st.session_state.otp_kode and otp_input != "":
-                # Nanti sambung ke Supabase: update password where email = kontak
                 try:
                     supabase.table("users").update({"password": new_pass}).eq("email", kontak).execute()
                 except:
@@ -138,12 +146,11 @@ if st.session_state.show_lupa:
         st.markdown("</div>", unsafe_allow_html=True)
     st.stop()
 
-# ===== HALAMAN LOGIN - CUMA MUNCUL KALO DIPENCET / ABIS 5 CHAT =====
+# ===== HALAMAN LOGIN =====
 if st.session_state.show_login:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
         st.markdown("""<div style="background:white; padding:30px; border-radius:15px; box-shadow:0 4px 20px rgba(0,0,0,0.1); text-align:center;">""", unsafe_allow_html=True)
-        # Logo di tengah!
         c1, c2, c3 = st.columns([1, 2, 1])
         with c2:
             st.image("logoArzyAI.png", width=150)
@@ -154,7 +161,6 @@ if st.session_state.show_login:
             result = supabase.table("users").select("*").eq("username", username).eq("password", password).execute()
             if result.data:
                 st.session_state.user = username
-                # Ambil email kalo ada
                 if result.data[0].get("email"):
                     st.session_state.email = result.data[0]["email"]
                 st.session_state.is_guest = False
@@ -226,6 +232,13 @@ if st.session_state.is_guest and st.session_state.chat_count >= 5:
             st.session_state.show_login = True
             st.rerun()
     st.stop()
+
+# ===== CHAT UTAMA - LANJUTIN DI SINI =====
+st.markdown("### ARZY AI")
+for m in st.session_state.messages:
+    avatar = "logo.png.jpeg" if m["role"] == "assistant" else None
+    with st.chat_message(m["role"], avatar=avatar):
+        st.write(m["content"])
 
 # ===== DARI SINI KE BAWAH, CHAT-NYA! LANJUTIN KODE CHAT KAMU DI SINI! =====
 # Contoh avatar chat pake logo A aja:

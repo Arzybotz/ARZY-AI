@@ -2,6 +2,25 @@ import os
 import streamlit as st
 import requests
 import base64
+# ===== LOGIN & LIMIT =====
+if "chat_count" not in st.session_state:
+    st.session_state.chat_count = 0
+
+if st.user.is_logged_in:
+    limit = 50
+    st.sidebar.success(f"Halo, {st.user.name}! 👋 Sisa: {limit - st.session_state.chat_count}")
+    if st.sidebar.button("Logout"):
+        st.logout()
+else:
+    limit = 5
+    st.sidebar.info(f"Mode Tamu! Sisa: {limit - st.session_state.chat_count}")
+    if st.sidebar.button("Login Google - Dapet 50 Chat!"):
+        st.login()
+
+if st.session_state.chat_count >= limit:
+    st.warning("⚠️ Chat kamu habis! Login buat dapet 50 chat!")
+    st.button("Login dengan Google", on_click=st.login)
+    st.stop()
 GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -186,6 +205,7 @@ if kirim and prompt:
             chat_bersih = [{"role": m["role"], "content": m["content"]} for m in st.session_state.chat]
             jawaban = tanya_teks([{"role": "system", "content": "Kamu ARZY AI, asisten ramah. SELALU jawab pake Bahasa Indonesia!"}] + chat_bersih + ([{"role": "user", "content": full}] if st.session_state.file_teks else []))
     st.session_state.chat.append({"role": "assistant", "content": jawaban})
+    st.session_state.chat_count += 1
     st.session_state.file_teks = ""
     simpan_ke_history()
     st.rerun()

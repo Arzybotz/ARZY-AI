@@ -4,6 +4,24 @@ import requests
 import base64
 from supabase import create_client
 
+st.markdown("""
+<style>
+div.stButton > button {
+    background-color: #000000 !important;
+    color: white !important;
+    border: 1px solid #000000 !important;
+    border-radius: 10px !important;
+    font-weight: bold !important;
+    width: 100% !important;
+    padding: 10px !important;
+}
+div.stButton > button:hover {
+    background-color: #333333 !important;
+    color: white !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # Koneksi Supabase
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
@@ -35,11 +53,13 @@ if "user" not in st.session_state and st.session_state.chat_count >= limit:
         username = st.text_input("Username", placeholder="Username")
         password = st.text_input("Password", type="password", placeholder="Password")
         
-        if st.button("Login", use_container_width=True):
+        if st.button("Login - Dapet 50 Chat! 🚀", use_container_width=True):
             result = supabase.table("users").select("*").eq("username", username).eq("password", password).execute()
             if result.data:
                 st.session_state.user = username
                 st.session_state.chat_count = 0
+                # Catet ke login_logs buat Admin
+                supabase.table("login_logs").insert({"username": username}).execute()
                 st.success("Login berhasil!")
                 st.rerun()
             else:

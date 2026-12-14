@@ -2,25 +2,50 @@ import os
 import streamlit as st
 import requests
 import base64
+from supabase import create_client
+
+# Koneksi Supabase
+supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
+
 # ===== LOGIN & LIMIT =====
 if "chat_count" not in st.session_state:
     st.session_state.chat_count = 0
 
-if st.user.is_logged_in:
+if "user" in st.session_state:
+    # UDAH LOGIN
     limit = 50
-    st.sidebar.write(f"Halo, {st.user.name}! 👋 Sisa: {limit - st.session_state.chat_count}")
+    st.sidebar.write(f"Halo, {st.session_state.user}! 👋 Sisa: {limit - st.session_state.chat_count}")
     if st.sidebar.button("Logout"):
-        st.logout()
+        del st.session_state.user
+        st.rerun()
 else:
+    # MODE TAMU
     limit = 5
     st.sidebar.write(f"Mode Tamu! Sisa: {limit - st.session_state.chat_count}")
-    if st.sidebar.button("Login Google - Dapet 50 Chat!"):
-        st.login("google")
+    st.sidebar.info("Login biar dapet 50 Chat!")
 
-if st.session_state.chat_count >= limit:
-    st.warning("⚠️ Chat kamu habis! Login buat dapet 50 chat!")
-    st.button("Login dengan Google", on_click=lambda: st.login("google"))
+# ===== KALO CHAT HABIS / BELUM LOGIN, TAMPILIN LOGIN PAKE LOGO =====
+if "user" not in st.session_state and st.session_state.chat_count >= limit:
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        st.image("logo.png", width=150)
+        st.markdown("<h1 style='text-align:center;'>ARZY AI</h1>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center;'>Welcome back!</p>", unsafe_allow_html=True)
+
+        username = st.text_input("Username", placeholder="Username")
+        password = st.text_input("Password", type="password", placeholder="Password")
+        
+        if st.button("Login", use_container_width=True):
+            result = supabase.table("users").select("*").eq("username", username).eq("password", password).execute()
+            if result.data:
+                st.session_state.user = username
+                st.session_state.chat_count = 0
+                st.success("Login berhasil!")
+                st.rerun()
+            else:
+                st.error("Username / Password salah!")
     st.stop()
+
 GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 

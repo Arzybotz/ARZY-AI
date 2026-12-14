@@ -18,10 +18,34 @@ h1,h2,h3,p,span,label { color: white !important; }
 .ai-text { color: white !important; }
 [data-testid="stSidebar"] { background-color: #000000 !important; width: min(280px, 85vw) !important; min-width: 0px !important; border-radius: 0px !important; box-shadow: none !important; }
 [data-testid="stSidebar"] button { background-color: #111111 !important; color: white !important; border:1px solid #333 !important; border-radius:10px !important; }
-[data-testid="collapsedControl"] { display:block !important; z-index:10000 !important; }
 h1 { font-size: clamp(20px, 6vw, 28px) !important; white-space: normal !important; word-break: keep-all !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
+/* PANAH SIDEBAR SELALU KELIATAN! */
+[data-testid="collapsedControl"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: fixed !important;
+    top: 12px !important;
+    left: 12px !important;
+    z-index: 999999 !important;
+    background: #2F2F2F !important;
+    color: white !important;
+    border: 1px solid #555 !important;
+    border-radius: 50% !important;
+    width: 38px !important;
+    height: 38px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5) !important;
+}
+[data-testid="collapsedControl"] svg {
+    color: white !important;
+    width: 22px !important;
+    height: 22px !important;
+}
+.block-container { padding-top: 55px !important; }
 /* BAR - CUMA BAR INI YANG DIPAKSA 1 BARIS! */
 [data-testid="stKey-bar_final"] { background:#2F2F2F !important; border-radius:999px !important; padding:6px 8px !important; margin:0px 10px !important; border:1px solid #3D3D3D !important; }
 [data-testid="stKey-bar_final"] > div > div > div[data-testid="stHorizontalBlock"] { flex-direction:row !important; flex-wrap:nowrap !important; display:flex !important; gap:4px !important; align-items:center !important; }
@@ -247,7 +271,6 @@ for m in st.session_state.chat:
 if st.session_state.img_preview is not None:
     st.image(st.session_state.img_preview, width=150, caption="Gambar siap dikirim!")
 
-# ===== GALERI GAMBAR - BISA DITUTUP! =====
 if st.session_state.open_gambar:
     st.markdown("### 🖼️ Gambar Kamu")
     if st.button("✖️ Tutup Galeri", use_container_width=True):
@@ -287,7 +310,6 @@ if st.session_state.show_camera:
         st.session_state.show_camera = False; st.rerun()
     if st.button("❌ Tutup Kamera"): st.session_state.show_camera = False; st.rerun()
 
-# ===== INPUT BAR FINAL =====
 with st.container(key="bar_final"):
     col_plus, col_teks, col_mic, col_kirim = st.columns([1, 6, 1, 1], gap="small")
     with col_plus:

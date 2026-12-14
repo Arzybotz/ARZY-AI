@@ -3,7 +3,17 @@ import streamlit as st
 import requests
 import base64
 from supabase import create_client
-
+st.markdown("""
+<style>
+/* CUMA tombol di tengah (Login) yang item */
+div[data-testid="stMain"] div.stButton > button {
+    background-color: #000000 !important;
+    color: white !important;
+    border-radius: 10px !important;
+    font-weight: bold !important;
+}
+</style>
+""", unsafe_allow_html=True)
 # Koneksi Supabase
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 

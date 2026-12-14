@@ -11,27 +11,22 @@ GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
-# ===== CSS - SIDEBAR OVERLAY + TEMA STREAMLIT =====
+# ===== CSS - NGIKUTIN TEMA + SIDEBAR OVERLAY =====
 st.markdown("""
 <style>
 .stApp, .block-container { background-color: var(--background-color) !important; }
 h1,h2,h3,p,span,label { color: var(--text-color) !important; }
 .ai-text { color: var(--text-color) !important; }
-[data-testid="stSidebar"] { background-color: var(--secondary-background-color) !important; width: 280px !important; min-width: 280px !important; max-width: 280px !important; border-radius: 0px 20px 20px 0px !important; box-shadow: 0px 0px 30px rgba(0,0,0,0.5) !important; z-index: 9999 !important; }
+[data-testid="stSidebar"] { background-color: var(--secondary-background-color) !important; width: min(280px, 85vw) !important; min-width: 0px !important; border-radius: 0px !important; box-shadow: none !important; }
 [data-testid="stSidebar"] button { background-color: var(--background-color) !important; color: var(--text-color) !important; border:1px solid var(--border-color) !important; border-radius:10px !important; }
 [data-testid="collapsedControl"] { display:block !important; z-index:10000 !important; }
 h1 { font-size: clamp(20px, 6vw, 28px) !important; white-space: normal !important; word-break: keep-all !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
+[data-testid="stAudioInput"] { width: 45px !important; overflow: hidden !important; }
+[data-testid="stAudioInput"] audio { display: none !important; }
 </style>
 """, unsafe_allow_html=True)
-
-def logo_bulat(size=40):
-    try:
-        with open("logo.png.jpeg", "rb") as f:
-            b64 = base64.b64encode(f.read()).decode()
-        return f'<img src="data:image/png;base64,{b64}" style="width:{size}px; height:{size}px; border-radius:50%; object-fit:cover;">'
-    except: return "🤖"
 
 # ===== SESSION =====
 if "chat_count" not in st.session_state: st.session_state.chat_count = 0
@@ -53,6 +48,8 @@ if "sementara" not in st.session_state: st.session_state.sementara = False
 if "open_gambar" not in st.session_state: st.session_state.open_gambar = False
 if "last_audio_id" not in st.session_state: st.session_state.last_audio_id = None
 if "show_camera" not in st.session_state: st.session_state.show_camera = False
+if "show_lainnya" not in st.session_state: st.session_state.show_lainnya = False
+if "show_pustaka" not in st.session_state: st.session_state.show_pustaka = False
 
 def simpan_ke_history():
     if st.session_state.sementara: return
@@ -64,34 +61,56 @@ def simpan_ke_history():
         st.session_state.history.insert(0, {"title": judul, "chat": list(st.session_state.chat)})
         st.session_state.active = 0
 
-# ===== SIDEBAR OVERLAY =====
+# ===== SIDEBAR BARU - LOGO BULAT + ARZY AI + MENU CHATGPT =====
 with st.sidebar:
-    c1, c2, c3 = st.columns([1, 2, 1])
-    with c2: st.image("logoArzyAI.png", width=150)
-    st.markdown("<p style='text-align:center; font-weight:bold; font-size:20px; margin-top:-10px;'>✨ ARZY AI</p>", unsafe_allow_html=True)
-    if st.session_state.is_guest:
-        st.markdown(f"<p style='text-align:center; padding:8px; border-radius:20px; font-size:13px;'>Mode Tamu • Sisa {10 - st.session_state.chat_count} Chat</p>", unsafe_allow_html=True)
-        if st.button("Login • Dapatkan 50 Chat", use_container_width=True, type="primary"):
-            st.session_state.show_login = True; st.session_state.show_register = False; st.session_state.show_lupa = False; st.rerun()
-        if st.button("Daftar Akun Baru", use_container_width=True):
-            st.session_state.show_register = True; st.session_state.show_login = False; st.rerun()
-    else:
-        st.success(f"Login sebagai **{st.session_state.user}**")
-        st.write(f"Sisa: {50 - st.session_state.chat_count} Chat")
-    if st.button("➕ Obrolan Baru", use_container_width=True):
+    # Atas: Logo bulat + Nama
+    col_logo, col_nama = st.columns([1, 2.2])
+    with col_logo:
+        try:
+            with open("logo.png.jpeg", "rb") as f:
+                b64_logo = base64.b64encode(f.read()).decode()
+            st.markdown(f"""<div style="width:48px; height:48px; border-radius:50%; overflow:hidden; background:white; display:flex; align-items:center; justify-content:center; border:1px solid var(--border-color);"><img src="data:image/jpeg;base64,{b64_logo}" style="width:48px; height:48px; object-fit:cover;"></div>""", unsafe_allow_html=True)
+        except:
+            st.markdown("<div style='width:48px; height:48px; border-radius:50%; background:#2B7FFF; display:flex; align-items:center; justify-content:center; font-size:24px;'>✨</div>", unsafe_allow_html=True)
+    with col_nama:
+        st.markdown("<p style='font-size:22px; font-weight:800; margin:0; padding-top:8px; color:var(--text-color);'>ARZY AI</p>", unsafe_allow_html=True)
+
+    if st.button("✏️  Obrolan baru", use_container_width=True):
         simpan_ke_history()
         st.session_state.chat = []; st.session_state.messages = []; st.session_state.active = -1
-        st.session_state.file_teks = ""; st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.rerun()
-    if st.button("🖼️ Gambar", use_container_width=True):
+        st.session_state.file_teks = ""; st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.session_state.show_pustaka = False; st.rerun()
+    if st.button("🖼️  Gambar", use_container_width=True):
         st.session_state.open_gambar = True; st.rerun()
-    st.session_state.sementara = st.toggle("👻 Obrolan Sementara", value=st.session_state.sementara)
-    if st.session_state.sementara: st.caption("ON: Chat tidak disimpan ke riwayat!")
-    st.markdown("**Hari ini / Terbaru**")
+    if st.button("📚  Pustaka", use_container_width=True):
+        st.session_state.show_pustaka = not st.session_state.show_pustaka; st.rerun()
+    if st.session_state.show_pustaka:
+        st.caption("Semua gambar & dokumen yang pernah dikirim:")
+        ada = False
+        for h in st.session_state.history:
+            for m in h["chat"]:
+                if "img" in m and m["img"]:
+                    st.markdown(f'<img src="data:image/jpeg;base64,{m["img"]}" style="width:80px; border-radius:10px; margin:2px;">', unsafe_allow_html=True); ada = True
+        if not ada: st.caption("Belum ada gambar di Pustaka")
+    if st.button("🧩  Plugin", use_container_width=True):
+        st.toast("Plugin segera hadir! 😊")
+    if st.button("•••  Lainnya", use_container_width=True):
+        st.session_state.show_lainnya = not st.session_state.show_lainnya; st.rerun()
+    if st.session_state.show_lainnya:
+        st.session_state.sementara = st.toggle("👻 Obrolan Sementara", value=st.session_state.sementara)
+        if st.session_state.sementara: st.caption("ON: Chat tidak disimpan!")
+        if st.button("🔄 Ganti Akun", use_container_width=True): st.session_state.show_login = True; st.rerun()
+        if st.button("🚪 Logout", use_container_width=True):
+            st.session_state.user = "Tamu"; st.session_state.email = ""; st.session_state.is_guest = True
+            st.session_state.profile_pic = None; st.session_state.chat_count = 0; st.session_state.chat = []; st.rerun()
+        if st.button("🔑 Lupa Sandi • Reset via OTP", use_container_width=True):
+            st.session_state.show_lupa = True; st.rerun()
+
+    st.markdown("<p style='color:#888; font-size:14px; margin-top:20px;'>Terbaru</p>", unsafe_allow_html=True)
     if not st.session_state.history: st.caption("Belum ada riwayat")
     for i, h in enumerate(st.session_state.history):
         c1, c2 = st.columns([4, 1])
         with c1:
-            if st.button(f"💬 {h['title']}...", key=f"open_{i}", use_container_width=True):
+            if st.button(f"🕒 {h['title']}...", key=f"open_{i}", use_container_width=True):
                 simpan_ke_history(); st.session_state.chat = list(h["chat"]); st.session_state.active = i; st.rerun()
         with c2:
             if st.button("🗑️", key=f"del_{i}"):
@@ -99,33 +118,27 @@ with st.sidebar:
                 if st.session_state.active == i: st.session_state.chat = []; st.session_state.active = -1
                 st.rerun()
     st.markdown("---")
-    if not st.session_state.is_guest:
-        col_foto, col_nama = st.columns([1, 2])
-        with col_foto:
-            if st.session_state.profile_pic: st.image(st.session_state.profile_pic, width=50)
-            else: st.image("logo.png.jpeg", width=50)
-        with col_nama:
-            st.markdown(f"**{st.session_state.user}**"); st.caption(st.session_state.email if st.session_state.email else "Akun ARZY AI")
-        foto = st.file_uploader("Ganti Foto Profil", type=["png", "jpg", "jpeg"])
-        if foto: st.session_state.profile_pic = foto; st.rerun()
-        col_ganti, col_logout = st.columns(2)
-        with col_ganti:
-            if st.button("Ganti Akun", use_container_width=True): st.session_state.show_login = True; st.rerun()
-        with col_logout:
-            if st.button("Logout", use_container_width=True):
-                st.session_state.user = "Tamu"; st.session_state.email = ""; st.session_state.is_guest = True
-                st.session_state.profile_pic = None; st.session_state.chat_count = 0
-                st.session_state.messages = []; st.session_state.chat = []; st.rerun()
-    else: st.caption("Login dulu biar profil kamu muncul di sini!")
-    if st.button("Lupa Sandi • Reset via OTP"):
-        st.session_state.show_lupa = True; st.session_state.show_login = False; st.session_state.show_register = False; st.rerun()
+    # Bawah: Profil + Klaim penawaran
+    col_foto, col_nama2 = st.columns([1, 2])
+    with col_foto:
+        huruf = st.session_state.user[0].upper() if st.session_state.user else "Z"
+        st.markdown(f"<div style='background:#E53935; color:white; width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:bold;'>{huruf}</div>", unsafe_allow_html=True)
+    with col_nama2:
+        st.markdown(f"**{st.session_state.user}**")
+        st.caption("Gratis")
+    if st.session_state.is_guest:
+        if st.button("Klaim penawaran", use_container_width=True, type="primary"):
+            st.session_state.show_login = True; st.rerun()
+        st.caption(f"Mode Tamu • Sisa {10 - st.session_state.chat_count} Chat")
+        if st.button("Daftar Akun Baru", use_container_width=True):
+            st.session_state.show_register = True; st.rerun()
+    else:
+        st.caption(f"Sisa: {50 - st.session_state.chat_count} Chat")
 
 # ===== LUPA SANDI OTP =====
 if st.session_state.show_lupa:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
-        c1, c2, c3 = st.columns([1, 2, 1])
-        with c2: st.image("logoArzyAI.png", width=150)
         st.markdown("<p style='text-align:center;'><b>Lupa Sandi</b></p>", unsafe_allow_html=True)
         kontak = st.text_input("Email / Nomor HP", placeholder="contoh: budi@gmail.com / 0812xxxx")
         if st.button("Kirim Kode OTP", use_container_width=True):
@@ -149,8 +162,6 @@ if st.session_state.show_lupa:
 if st.session_state.show_login:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
-        c1, c2, c3 = st.columns([1, 2, 1])
-        with c2: st.image("logoArzyAI.png", width=150)
         st.markdown("<p style='text-align:center;'>Login ke Akun Kamu</p>", unsafe_allow_html=True)
         username = st.text_input("Username", placeholder="Masukkan username")
         password = st.text_input("Password", type="password", placeholder="Masukkan password")
@@ -174,8 +185,6 @@ if st.session_state.show_login:
 if st.session_state.show_register:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
-        c1, c2, c3 = st.columns([1, 2, 1])
-        with c2: st.image("logoArzyAI.png", width=150)
         st.markdown("### Daftar Akun Baru")
         new_user = st.text_input("Username Baru", placeholder="Minimal 5 huruf, contoh: arzy123")
         new_email = st.text_input("Email / Nomor HP", placeholder="Buat reset OTP kalo lupa sandi")
@@ -199,8 +208,6 @@ if st.session_state.show_register:
 if st.session_state.is_guest and st.session_state.chat_count >= 10:
     col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
-        c1, c2, c3 = st.columns([1, 2, 1])
-        with c2: st.image("logoArzyAI.png", width=150)
         st.markdown("<p style='text-align:center;'><b>10 Chat Gratis Kamu Abis! Login biar dapet 50 Chat!</b></p>", unsafe_allow_html=True)
         if st.button("Login Sekarang", use_container_width=True, type="primary"): st.session_state.show_login = True; st.rerun()
     st.stop()
@@ -268,7 +275,7 @@ if st.session_state.open_gambar:
 st.write("")
 st.markdown('<p style="text-align:center; font-size:12px;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
 
-# ===== KAMERA POPUP =====
+# ===== KAMERA =====
 if st.session_state.show_camera:
     foto_cam = st.camera_input("📸 Ambil Foto dari Kamera", key="cam_input")
     if foto_cam is not None:
@@ -277,36 +284,37 @@ if st.session_state.show_camera:
         st.session_state.show_camera = False; st.rerun()
     if st.button("❌ Tutup Kamera"): st.session_state.show_camera = False; st.rerun()
 
-# ===== INPUT BAR BARU - + | Tanya | Mic | Kirim =====
-col_plus, col_teks, col_mic, col_kirim = st.columns([0.7, 4, 0.7, 0.8])
-with col_plus:
-    with st.popover("➕", use_container_width=True):
-        st.markdown("**Kirim:**")
-        up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key="plus_gambar")
-        up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx"], key="plus_dok")
-        if st.button("📸 Kamera", use_container_width=True):
-            st.session_state.show_camera = True; st.rerun()
-        if up_gambar is not None:
-            st.session_state.img_b64 = base64.b64encode(up_gambar.getvalue()).decode()
-            st.session_state.img_preview = up_gambar.getvalue(); st.rerun()
-        if up_dok is not None:
-            if up_dok.type == "application/pdf":
-                import PyPDF2
-                pdf = PyPDF2.PdfReader(up_dok); teks = ""
-                for p in pdf.pages[:5]: teks += p.extract_text() or ""
-                st.session_state.file_teks = f"Isi PDF {up_dok.name}:\n{teks[:8000]}"
-            else:
-                teks = up_dok.read().decode("utf-8", errors="ignore")
-                st.session_state.file_teks = f"Isi dokumen {up_dok.name}:\n{teks[:8000]}"
-            st.success(f"{up_dok.name} terbaca! Tinggal ketik pertanyaan!"); st.rerun()
-with col_teks:
-    prompt = st.text_input("", placeholder="Tanya ARZY AI", label_visibility="collapsed", key="input_teks")
-with col_mic:
-    audio = st.audio_input("", label_visibility="collapsed", key="mic_input")
-with col_kirim:
-    kirim = st.button("➤", key="btn_kirim", use_container_width=True)
+# ===== INPUT BAR - + | Tanya | Mic | Kirim =====
+with st.container(border=True):
+    col_plus, col_teks, col_mic, col_kirim = st.columns([0.6, 3.5, 0.6, 0.6])
+    with col_plus:
+        with st.popover("➕", use_container_width=True):
+            st.markdown("**Kirim:**")
+            up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key="plus_gambar")
+            up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx"], key="plus_dok")
+            if st.button("📸 Kamera", use_container_width=True):
+                st.session_state.show_camera = True; st.rerun()
+            if up_gambar is not None:
+                st.session_state.img_b64 = base64.b64encode(up_gambar.getvalue()).decode()
+                st.session_state.img_preview = up_gambar.getvalue(); st.rerun()
+            if up_dok is not None:
+                if up_dok.type == "application/pdf":
+                    import PyPDF2
+                    pdf = PyPDF2.PdfReader(up_dok); teks = ""
+                    for p in pdf.pages[:5]: teks += p.extract_text() or ""
+                    st.session_state.file_teks = f"Isi PDF {up_dok.name}:\n{teks[:8000]}"
+                else:
+                    teks = up_dok.read().decode("utf-8", errors="ignore")
+                    st.session_state.file_teks = f"Isi dokumen {up_dok.name}:\n{teks[:8000]}"
+                st.success(f"{up_dok.name} terbaca! Tinggal ketik pertanyaan!"); st.rerun()
+    with col_teks:
+        prompt = st.text_input("", placeholder="Tanya ARZY AI", label_visibility="collapsed", key="input_teks")
+    with col_mic:
+        audio = st.audio_input("", label_visibility="collapsed", key="mic_input")
+    with col_kirim:
+        kirim = st.button("➤", key="btn_kirim", use_container_width=True)
 
-# ===== PROSES MIC - ANTI DOBEL =====
+# ===== MIC ANTI DOBEL =====
 teks_dari_mic = ""
 if audio is not None:
     audio_id = f"{len(audio.getvalue())}-{hash(audio.getvalue()[:2000])}"

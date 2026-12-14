@@ -22,14 +22,17 @@ h1,h2,h3,p,span,label { color: white !important; }
 h1 { font-size: clamp(20px, 6vw, 28px) !important; white-space: normal !important; word-break: keep-all !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
-/* BAR - PAKSA 1 BARIS DI HP! */
-div[data-testid="stVerticalBlock"] div[data-testid="stHorizontalBlock"] { flex-direction: row !important; flex-wrap: nowrap !important; display: flex !important; gap: 6px !important; align-items: center !important; }
-div[data-testid="stVerticalBlock"] div[data-testid="stHorizontalBlock"] [data-testid="column"] { min-width: 0px !important; }
-[data-testid="stKey-bar_mirip"] { background: #2F2F2F !important; border-radius: 999px !important; padding: 8px 10px !important; margin: 0px 12px !important; border: 1px solid #3D3D3D !important; }
-[data-testid="stKey-bar_mirip"] input { background: transparent !important; color: white !important; border: none !important; box-shadow: none !important; font-size: 16px !important; }
-[data-testid="stKey-bar_mirip"] input::placeholder { color: #9A9A9A !important; }
-[data-testid="stKey-bar_mirip"] button { background: transparent !important; color: white !important; border: 1.5px solid white !important; border-radius: 50% !important; width: 38px !important; height: 38px !important; padding: 0px !important; font-size: 18px !important; }
-[data-testid="stKey-btn_mirip"] button { background: transparent !important; color: white !important; border: none !important; font-size: 24px !important; }
+/* BAR - CUMA BAR INI YANG DIPAKSA 1 BARIS! */
+[data-testid="stKey-bar_final"] { background:#2F2F2F !important; border-radius:999px !important; padding:6px 8px !important; margin:0px 10px !important; border:1px solid #3D3D3D !important; }
+[data-testid="stKey-bar_final"] > div > div > div[data-testid="stHorizontalBlock"] { flex-direction:row !important; flex-wrap:nowrap !important; display:flex !important; gap:4px !important; align-items:center !important; }
+[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(1) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
+[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(2) { flex:1 1 auto !important; min-width:0px !important; }
+[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(3) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
+[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(4) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
+[data-testid="stKey-bar_final"] input { background:transparent !important; color:white !important; border:none !important; box-shadow:none !important; font-size:16px !important; }
+[data-testid="stKey-bar_final"] input::placeholder { color:#9A9A9A !important; }
+[data-testid="stKey-bar_final"] button { background:transparent !important; color:white !important; border:1.5px solid white !important; border-radius:50% !important; width:38px !important; height:38px !important; min-width:38px !important; padding:0px !important; }
+[data-testid="stKey-btn_final"] button { border:none !important; font-size:22px !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -65,7 +68,7 @@ def simpan_ke_history():
         st.session_state.history.insert(0, {"title": judul, "chat": list(st.session_state.chat)})
         st.session_state.active = 0
 
-# ===== SIDEBAR - LOGO NEMPEL + TAMU DIHAPUS =====
+# ===== SIDEBAR =====
 with st.sidebar:
     try:
         with open("logo.png.jpeg", "rb") as f: b64_logo = base64.b64encode(f.read()).decode()
@@ -79,7 +82,7 @@ with st.sidebar:
         st.session_state.chat = []; st.session_state.messages = []; st.session_state.active = -1
         st.session_state.file_teks = ""; st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.session_state.show_pustaka = False; st.rerun()
     if st.button("🖼️  Gambar", use_container_width=True):
-        st.session_state.open_gambar = True; st.rerun()
+        st.session_state.open_gambar = not st.session_state.open_gambar; st.rerun()
     if st.button("📚  Pustaka", use_container_width=True):
         st.session_state.show_pustaka = not st.session_state.show_pustaka; st.rerun()
     if st.session_state.show_pustaka:
@@ -112,10 +115,8 @@ with st.sidebar:
             st.session_state.show_login = False; st.session_state.show_register = False; st.session_state.show_lupa = False
             simpan_ke_history(); st.session_state.chat = list(h["chat"]); st.session_state.active = i; st.rerun()
     st.markdown("---")
-    if st.button("Klaim penawaran", use_container_width=True, type="primary"):
+    if st.button("Masuk Ke Akun", use_container_width=True, type="primary"):
         st.session_state.show_login = True; st.session_state.show_register = False; st.session_state.show_lupa = False; st.rerun()
-    if st.button("Daftar Akun Baru", use_container_width=True):
-        st.session_state.show_register = True; st.session_state.show_login = False; st.session_state.show_lupa = False; st.rerun()
 
 if st.session_state.show_lupa:
     col1, col2, col3 = st.columns([1, 1.2, 1])
@@ -246,13 +247,34 @@ for m in st.session_state.chat:
 if st.session_state.img_preview is not None:
     st.image(st.session_state.img_preview, width=150, caption="Gambar siap dikirim!")
 
+# ===== GALERI GAMBAR - BISA DITUTUP! =====
 if st.session_state.open_gambar:
-    st.info("📸 Pilih gambar yang mau ditanya ke ARZY AI!")
-    g = st.file_uploader("Pilih Gambar", type=["png","jpg","jpeg"], key="gambar_sidebar")
+    st.markdown("### 🖼️ Gambar Kamu")
+    if st.button("✖️ Tutup Galeri", use_container_width=True):
+        st.session_state.open_gambar = False; st.rerun()
+    g = st.file_uploader("Upload gambar baru", type=["png","jpg","jpeg"], key="gambar_galeri")
     if g is not None:
         st.session_state.img_b64 = base64.b64encode(g.getvalue()).decode()
         st.session_state.img_preview = g.getvalue()
         st.session_state.open_gambar = False; st.rerun()
+    st.markdown("**Riwayat gambar yang pernah kamu kirim:**")
+    semua_gambar = []
+    for m in st.session_state.chat:
+        if "img" in m and m["img"]: semua_gambar.append(m["img"])
+    for h in st.session_state.history:
+        for m in h["chat"]:
+            if "img" in m and m["img"]: semua_gambar.append(m["img"])
+    if not semua_gambar:
+        st.caption("Belum ada gambar. Upload dulu di atas!")
+    else:
+        cols = st.columns(3)
+        for idx, img_b64 in enumerate(semua_gambar):
+            with cols[idx % 3]:
+                st.markdown(f'<img src="data:image/jpeg;base64,{img_b64}" style="width:100%; border-radius:12px; margin-bottom:8px;">', unsafe_allow_html=True)
+                if st.button("Pakai lagi", key=f"pakai_{idx}"):
+                    st.session_state.img_b64 = img_b64
+                    st.session_state.img_preview = base64.b64decode(img_b64)
+                    st.session_state.open_gambar = False; st.rerun()
 
 st.write("")
 st.markdown('<p style="text-align:center; font-size:12px; color:#888;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
@@ -265,11 +287,11 @@ if st.session_state.show_camera:
         st.session_state.show_camera = False; st.rerun()
     if st.button("❌ Tutup Kamera"): st.session_state.show_camera = False; st.rerun()
 
-# ===== INPUT BAR - PERSIS GAMBAR! =====
-with st.container(key="bar_mirip"):
+# ===== INPUT BAR FINAL =====
+with st.container(key="bar_final"):
     col_plus, col_teks, col_mic, col_kirim = st.columns([1, 6, 1, 1], gap="small")
     with col_plus:
-        with st.popover("⊕", use_container_width=True):
+        with st.popover("⊕"):
             st.markdown("**Kirim:**")
             up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key="plus_gambar")
             up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx"], key="plus_dok")
@@ -291,11 +313,11 @@ with st.container(key="bar_mirip"):
     with col_teks:
         prompt = st.text_input("", placeholder="Tanya ARZY AI", label_visibility="collapsed", key="input_teks")
     with col_mic:
-        with st.popover("🎤", use_container_width=True):
+        with st.popover("🎤"):
             audio = st.audio_input("Ngomong di sini!", key="mic_input")
             st.caption("Klik, ngomong, lepas!")
     with col_kirim:
-        kirim = st.button("➤", key="btn_mirip", use_container_width=True)
+        kirim = st.button("➤", key="btn_final", use_container_width=True)
 
 teks_dari_mic = ""
 if audio is not None:

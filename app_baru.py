@@ -5,31 +5,49 @@ import base64
 from supabase import create_client
 import random
 
-st.set_page_config(page_title="ARZY AI", page_icon="logo.png.jpeg", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="ARZY AI", page_icon="logo.png.jpeg", layout="wide", initial_sidebar_state="expanded")
 
 GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
-# ===== CSS DARK KAYAK CHATGPT =====
+# ===== CSS NGIKUTIN TEMA - LIGHT / DARK / SYSTEM =====
 st.markdown("""
 <style>
-.stApp, .block-container { background:#000000 !important; }
-h1,h2,h3,p,span,label { color:white !important; }
-[data-testid="stSidebar"] { background-color:#171717 !important; }
-[data-testid="stSidebar"] p, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] span { color:white !important; }
-[data-testid="stSidebar"] button { background-color:#2F2F2F !important; color:white !important; border:none !important; border-radius:10px !important; }
-[data-testid="stSidebar"] button * { color:white !important; }
-/* Tombol Login biru kayak di gambar */
-div[data-testid="stSidebar"] button[kind="primary"] { background:#2A4A8F !important; }
-.user-bubble { background:#2B7FFF; color:white; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
-.ai-text { color:white; padding:10px 5px; line-height:1.6; margin-bottom:5px; }
-div[data-testid="stForm"] { border:1px solid #333 !important; border-radius:30px !important; padding:8px 8px 8px 16px !important; background:#2F2F2F !important; }
-div[data-testid="stForm"] input { border:none !important; box-shadow:none !important; font-size:15px !important; background:#2F2F2F !important; color:white !important; }
+/* Biar sidebar gak ilang, tombol > selalu keliatan */
+[data-testid="collapsedControl"] { display:block !important; color:#888 !important; }
+
+/* ===== DARK MODE ===== */
+@media (prefers-color-scheme: dark) {
+  .stApp, .block-container { background:#000000 !important; }
+  [data-testid="stSidebar"] { background-color:#171717 !important; }
+  [data-testid="stSidebar"] p, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] span { color:white !important; }
+  [data-testid="stSidebar"] button { background-color:#2F2F2F !important; color:white !important; border:none !important; }
+  h1,h2,h3,p,span,label { color:white !important; }
+  .ai-text { color:white !important; }
+  div[data-testid="stForm"] { background:#2F2F2F !important; border:1px solid #333 !important; }
+  div[data-testid="stForm"] input { background:#2F2F2F !important; color:white !important; }
+}
+/* ===== LIGHT MODE ===== */
+@media (prefers-color-scheme: light) {
+  .stApp, .block-container { background:#FFFFFF !important; }
+  [data-testid="stSidebar"] { background-color:#F0F2F6 !important; }
+  [data-testid="stSidebar"] p, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] span { color:black !important; }
+  [data-testid="stSidebar"] button { background-color:white !important; color:black !important; border:1px solid #DDD !important; }
+  h1,h2,h3,p,span,label { color:black !important; }
+  .ai-text { color:black !important; }
+  div[data-testid="stForm"] { background:white !important; border:1px solid #DDD !important; }
+  div[data-testid="stForm"] input { background:white !important; color:black !important; }
+}
+/* Bubble user selalu biru, di tema apapun */
+.user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
+.ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
+div[data-testid="stForm"] { border-radius:30px !important; padding:8px 8px 8px 16px !important; }
+div[data-testid="stForm"] input { border:none !important; box-shadow:none !important; font-size:15px !important; }
 div[data-testid="stForm"] button[kind="secondaryFormSubmit"] { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:42px !important; height:42px !important; font-size:18px !important; padding:0 !important; }
 div[data-testid="stForm"] [data-testid="stFileUploader"] { border:none !important; background:transparent !important; padding:0 !important; }
 div[data-testid="stForm"] [data-testid="stFileUploader"] section { border:none !important; background:transparent !important; padding:0 !important; min-height:0 !important; }
-div[data-testid="stForm"] [data-testid="stFileUploader"] button { border:none !important; background:transparent !important; color:#AAA !important; }
+div[data-testid="stForm"] [data-testid="stFileUploader"] button { border:none !important; background:transparent !important; color:#888 !important; }
 div[data-testid="stForm"] [data-testid="stFileUploader"] small { display:none !important; }
 </style>
 """, unsafe_allow_html=True)
@@ -42,7 +60,7 @@ def logo_bulat(size=40):
     except:
         return "🤖"
 
-# ===== SESSION - DITAMBAH sementara + open_gambar =====
+# ===== SESSION =====
 if "chat_count" not in st.session_state: st.session_state.chat_count = 0
 if "show_register" not in st.session_state: st.session_state.show_register = False
 if "show_login" not in st.session_state: st.session_state.show_login = False
@@ -62,7 +80,6 @@ if "sementara" not in st.session_state: st.session_state.sementara = False
 if "open_gambar" not in st.session_state: st.session_state.open_gambar = False
 
 def simpan_ke_history():
-    # Kalo Obrolan Sementara ON, JANGAN simpan!
     if st.session_state.sementara: return
     if not st.session_state.chat: return
     judul = st.session_state.chat[0]["content"][:30]
@@ -72,13 +89,13 @@ def simpan_ke_history():
         st.session_state.history.insert(0, {"title": judul, "chat": list(st.session_state.chat)})
         st.session_state.active = 0
 
-# ===== SIDEBAR HITAM - KAYAK GAMBAR =====
+# ===== SIDEBAR =====
 with st.sidebar:
     c1, c2, c3 = st.columns([1, 2, 1])
     with c2: st.image("logoArzyAI.png", width=150)
     st.markdown("<p style='text-align:center; font-weight:bold; font-size:20px; margin-top:-10px;'>✨ ARZY AI</p>", unsafe_allow_html=True)
     if st.session_state.is_guest:
-        st.markdown(f"<p style='text-align:center; background:#2F2F2F; padding:8px; border-radius:20px; font-size:13px;'>Mode Tamu • Sisa {10 - st.session_state.chat_count} Chat</p>", unsafe_allow_html=True)
+        st.markdown(f"<p style='text-align:center; padding:8px; border-radius:20px; font-size:13px;'>Mode Tamu • Sisa {10 - st.session_state.chat_count} Chat</p>", unsafe_allow_html=True)
         if st.button("Login • Dapatkan 50 Chat", use_container_width=True, type="primary"):
             st.session_state.show_login = True; st.session_state.show_register = False; st.session_state.show_lupa = False; st.rerun()
         if st.button("Daftar Akun Baru", use_container_width=True):
@@ -92,7 +109,6 @@ with st.sidebar:
         st.session_state.file_teks = ""; st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.rerun()
     if st.button("🖼️ Gambar", use_container_width=True):
         st.session_state.open_gambar = True; st.rerun()
-    # OBROLAN SEMENTARA
     st.session_state.sementara = st.toggle("👻 Obrolan Sementara", value=st.session_state.sementara)
     if st.session_state.sementara: st.caption("ON: Chat tidak disimpan ke riwayat!")
     st.markdown("**Hari ini / Terbaru**")
@@ -240,7 +256,7 @@ def tanya_gambar(prompt, img_b64):
         except: continue
     return "Maaf, Key kamu belum bisa baca gambar. Coba ketik aja isi gambarnya!"
 
-# ===== CHAT UTAMA - TAMPILAN CHATGPT =====
+# ===== CHAT UTAMA =====
 if not st.session_state.chat:
     st.markdown("<h1 style='text-align:center; margin-top:120px; font-size:42px; line-height:1.1;'>Mulai dari<br>mana?</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align:center; color:#AAAAAA; font-size:16px;'>Halo Saya ARZY AI</p>", unsafe_allow_html=True)
@@ -254,21 +270,19 @@ for m in st.session_state.chat:
         st.markdown(f'<div class="user-bubble">{m["content"]}</div>', unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="ai-text">{m["content"]}</div>', unsafe_allow_html=True)
-        # Icon kayak ChatGPT
         cc1, cc2, cc3, cc4 = st.columns(4)
         with cc1:
-            if st.button("📋", key=f"c{m["content"][:12]}{len(m["content"])}"): st.toast("Disalin!")
+            if st.button("📋", key=f"c{m['content'][:12]}{len(m['content'])}"): st.toast("Disalin!")
         with cc2:
-            if st.button("👍", key=f"l{m["content"][:12]}{len(m["content"])}"): st.toast("Makasih! 😊")
+            if st.button("👍", key=f"l{m['content'][:12]}{len(m['content'])}"): st.toast("Makasih! 😊")
         with cc3:
-            if st.button("👎", key=f"d{m["content"][:12]}{len(m["content"])}"): st.toast("Oke, aku perbaiki!")
+            if st.button("👎", key=f"d{m['content'][:12]}{len(m['content'])}"): st.toast("Oke, aku perbaiki!")
         with cc4:
-            if st.button("↗️", key=f"s{m["content"][:12]}{len(m["content"])}"): st.toast("Link disalin!")
+            if st.button("↗️", key=f"s{m['content'][:12]}{len(m['content'])}"): st.toast("Link disalin!")
 
 if st.session_state.img_preview is not None:
     st.image(st.session_state.img_preview, width=150, caption="Gambar siap dikirim!")
 
-# Kalo klik Gambar di sidebar, langsung buka uploader
 if st.session_state.open_gambar:
     st.info("📸 Pilih gambar yang mau ditanya ke ARZY AI!")
     g = st.file_uploader("Pilih Gambar", type=["png","jpg","jpeg"], key="gambar_sidebar")

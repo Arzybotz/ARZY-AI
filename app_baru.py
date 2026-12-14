@@ -4,9 +4,14 @@ import requests
 import base64
 from supabase import create_client
 
+st.set_page_config(
+    page_title="ARZY AI",
+    page_icon="logoArzyAI.png",
+    layout="wide"
+)
+
 st.markdown("""
 <style>
-/* Tombol Login dibikin SAMA PERSIS kayak + Chat Baru */
 div[data-testid="stMain"] div.stButton > button {
     background-color: white !important;
     border: 1px solid #E5E5E5 !important;

@@ -11,24 +11,18 @@ GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
-# ===== CSS NGIKUTIN TEMA STREAMLIT =====
+# ===== CSS - SIDEBAR OVERLAY + TEMA STREAMLIT =====
 st.markdown("""
 <style>
 .stApp, .block-container { background-color: var(--background-color) !important; }
-[data-testid="stSidebar"] { background-color: var(--secondary-background-color) !important; }
 h1,h2,h3,p,span,label { color: var(--text-color) !important; }
 .ai-text { color: var(--text-color) !important; }
-div[data-testid="stForm"] { background-color: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:30px !important; padding:8px 8px 8px 16px !important; }
-div[data-testid="stForm"] input { background-color: transparent !important; color: var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:15px !important; }
+[data-testid="stSidebar"] { background-color: var(--secondary-background-color) !important; width: 280px !important; min-width: 280px !important; max-width: 280px !important; border-radius: 0px 20px 20px 0px !important; box-shadow: 0px 0px 30px rgba(0,0,0,0.5) !important; z-index: 9999 !important; }
 [data-testid="stSidebar"] button { background-color: var(--background-color) !important; color: var(--text-color) !important; border:1px solid var(--border-color) !important; border-radius:10px !important; }
-[data-testid="collapsedControl"] { display:block !important; }
+[data-testid="collapsedControl"] { display:block !important; z-index:10000 !important; }
+h1 { font-size: clamp(20px, 6vw, 28px) !important; white-space: normal !important; word-break: keep-all !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
-div[data-testid="stForm"] button[kind="secondaryFormSubmit"] { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:42px !important; height:42px !important; font-size:18px !important; padding:0 !important; }
-div[data-testid="stForm"] [data-testid="stFileUploader"] { border:none !important; background:transparent !important; padding:0 !important; }
-div[data-testid="stForm"] [data-testid="stFileUploader"] section { border:none !important; background:transparent !important; padding:0 !important; min-height:0 !important; }
-div[data-testid="stForm"] [data-testid="stFileUploader"] button { border:none !important; background:transparent !important; color:#888 !important; }
-div[data-testid="stForm"] [data-testid="stFileUploader"] small { display:none !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -37,8 +31,7 @@ def logo_bulat(size=40):
         with open("logo.png.jpeg", "rb") as f:
             b64 = base64.b64encode(f.read()).decode()
         return f'<img src="data:image/png;base64,{b64}" style="width:{size}px; height:{size}px; border-radius:50%; object-fit:cover;">'
-    except:
-        return "🤖"
+    except: return "🤖"
 
 # ===== SESSION =====
 if "chat_count" not in st.session_state: st.session_state.chat_count = 0
@@ -58,6 +51,8 @@ if "img_b64" not in st.session_state: st.session_state.img_b64 = ""
 if "img_preview" not in st.session_state: st.session_state.img_preview = None
 if "sementara" not in st.session_state: st.session_state.sementara = False
 if "open_gambar" not in st.session_state: st.session_state.open_gambar = False
+if "last_audio_id" not in st.session_state: st.session_state.last_audio_id = None
+if "show_camera" not in st.session_state: st.session_state.show_camera = False
 
 def simpan_ke_history():
     if st.session_state.sementara: return
@@ -69,7 +64,7 @@ def simpan_ke_history():
         st.session_state.history.insert(0, {"title": judul, "chat": list(st.session_state.chat)})
         st.session_state.active = 0
 
-# ===== SIDEBAR =====
+# ===== SIDEBAR OVERLAY =====
 with st.sidebar:
     c1, c2, c3 = st.columns([1, 2, 1])
     with c2: st.image("logoArzyAI.png", width=150)
@@ -121,8 +116,7 @@ with st.sidebar:
                 st.session_state.user = "Tamu"; st.session_state.email = ""; st.session_state.is_guest = True
                 st.session_state.profile_pic = None; st.session_state.chat_count = 0
                 st.session_state.messages = []; st.session_state.chat = []; st.rerun()
-    else:
-        st.caption("Login dulu biar profil kamu muncul di sini!")
+    else: st.caption("Login dulu biar profil kamu muncul di sini!")
     if st.button("Lupa Sandi • Reset via OTP"):
         st.session_state.show_lupa = True; st.session_state.show_login = False; st.session_state.show_register = False; st.rerun()
 
@@ -236,9 +230,9 @@ def tanya_gambar(prompt, img_b64):
         except: continue
     return "Maaf, Key kamu belum bisa baca gambar. Coba ketik aja isi gambarnya!"
 
-# ===== CHAT UTAMA - JUDUL UDAH KECIL + 1 BARIS =====
+# ===== CHAT UTAMA =====
 if not st.session_state.chat:
-    st.markdown("<h1 style='text-align:justify; text-align-last:center; margin-top:120px; font-size:28px; white-space:nowrap; letter-spacing:0.5px;'>Mulai dari mana?</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align:justify; text-align-last:center; margin-top:120px; letter-spacing:0.5px;'>Mulai dari mana?</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align:center; font-size:16px;'>Halo Saya ARZY AI</p>", unsafe_allow_html=True)
 else:
     st.markdown("## ARZY AI")
@@ -273,39 +267,77 @@ if st.session_state.open_gambar:
 
 st.write("")
 st.markdown('<p style="text-align:center; font-size:12px;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
-with st.form("chat_form", clear_on_submit=True):
-    col1, col2, col3 = st.columns([6, 1.2, 0.8])
-    with col1: prompt = st.text_input("", placeholder="Tanya ARZY AI...", label_visibility="collapsed")
-    with col2: uploaded = st.file_uploader("📎", type=["png", "jpg", "jpeg", "pdf", "txt", "docx"], label_visibility="collapsed")
-    with col3: kirim = st.form_submit_button("➤")
 
-if uploaded is not None:
-    if uploaded.type.startswith("image"):
-        st.session_state.img_b64 = base64.b64encode(uploaded.getvalue()).decode()
-        st.session_state.img_preview = uploaded.getvalue(); st.session_state.file_teks = ""; st.rerun()
-    elif uploaded.type == "text/plain":
-        teks = uploaded.read().decode("utf-8", errors="ignore")
-        st.session_state.file_teks = f"Isi dokumen {uploaded.name}:\n{teks[:8000]}"
-        st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.success(f"Dokumen {uploaded.name} terbaca!")
-    elif uploaded.type == "application/pdf":
-        try:
-            import PyPDF2
-            pdf = PyPDF2.PdfReader(uploaded); teks = ""
-            for p in pdf.pages[:5]: teks += p.extract_text() or ""
-            st.session_state.file_teks = f"Isi PDF {uploaded.name}:\n{teks[:8000]}"
-            st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.success(f"PDF {uploaded.name} terbaca!")
-        except: st.error("Install dulu: pip install PyPDF2")
+# ===== KAMERA POPUP =====
+if st.session_state.show_camera:
+    foto_cam = st.camera_input("📸 Ambil Foto dari Kamera", key="cam_input")
+    if foto_cam is not None:
+        st.session_state.img_b64 = base64.b64encode(foto_cam.getvalue()).decode()
+        st.session_state.img_preview = foto_cam.getvalue()
+        st.session_state.show_camera = False; st.rerun()
+    if st.button("❌ Tutup Kamera"): st.session_state.show_camera = False; st.rerun()
 
-if kirim and prompt:
-    st.session_state.chat.append({"role": "user", "content": prompt, "img": st.session_state.img_b64})
+# ===== INPUT BAR BARU - + | Tanya | Mic | Kirim =====
+col_plus, col_teks, col_mic, col_kirim = st.columns([0.7, 4, 0.7, 0.8])
+with col_plus:
+    with st.popover("➕", use_container_width=True):
+        st.markdown("**Kirim:**")
+        up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key="plus_gambar")
+        up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx"], key="plus_dok")
+        if st.button("📸 Kamera", use_container_width=True):
+            st.session_state.show_camera = True; st.rerun()
+        if up_gambar is not None:
+            st.session_state.img_b64 = base64.b64encode(up_gambar.getvalue()).decode()
+            st.session_state.img_preview = up_gambar.getvalue(); st.rerun()
+        if up_dok is not None:
+            if up_dok.type == "application/pdf":
+                import PyPDF2
+                pdf = PyPDF2.PdfReader(up_dok); teks = ""
+                for p in pdf.pages[:5]: teks += p.extract_text() or ""
+                st.session_state.file_teks = f"Isi PDF {up_dok.name}:\n{teks[:8000]}"
+            else:
+                teks = up_dok.read().decode("utf-8", errors="ignore")
+                st.session_state.file_teks = f"Isi dokumen {up_dok.name}:\n{teks[:8000]}"
+            st.success(f"{up_dok.name} terbaca! Tinggal ketik pertanyaan!"); st.rerun()
+with col_teks:
+    prompt = st.text_input("", placeholder="Tanya ARZY AI", label_visibility="collapsed", key="input_teks")
+with col_mic:
+    audio = st.audio_input("", label_visibility="collapsed", key="mic_input")
+with col_kirim:
+    kirim = st.button("➤", key="btn_kirim", use_container_width=True)
+
+# ===== PROSES MIC - ANTI DOBEL =====
+teks_dari_mic = ""
+if audio is not None:
+    audio_id = f"{len(audio.getvalue())}-{hash(audio.getvalue()[:2000])}"
+    if st.session_state.last_audio_id != audio_id:
+        st.session_state.last_audio_id = audio_id
+        with st.spinner("Dengerin suara kamu..."):
+            try:
+                r = requests.post("https://api.groq.com/openai/v1/audio/transcriptions",
+                    headers={"Authorization": f"Bearer {GROQ_KEY}"},
+                    files={"file": ("suara.wav", audio.getvalue())},
+                    data={"model": "whisper-large-v3"}, timeout=60)
+                teks_dari_mic = r.json().get("text", "")
+                st.success(f"Kamu bilang: {teks_dari_mic}")
+            except:
+                st.error("Mic gagal! Izinkan mic di browser HP kamu dulu!")
+        if teks_dari_mic:
+            prompt = teks_dari_mic
+            kirim = True
+
+# ===== KIRIM =====
+if kirim and (prompt or st.session_state.img_b64 or st.session_state.file_teks):
+    teks_kirim = prompt if prompt else ("Tolong jelaskan gambar ini" if st.session_state.img_b64 else "Tolong jelaskan dokumen ini")
+    st.session_state.chat.append({"role": "user", "content": teks_kirim, "img": st.session_state.img_b64})
     img_kirim = st.session_state.img_b64
     st.session_state.img_b64 = ""; st.session_state.img_preview = None
     with st.spinner("ARZY lagi mikir..."):
         if img_kirim:
-            jawaban = tanya_gambar(prompt, img_kirim)
+            jawaban = tanya_gambar(teks_kirim, img_kirim)
         else:
-            full = prompt
-            if st.session_state.file_teks: full = f"{st.session_state.file_teks}\n\nPertanyaan: {prompt}"
+            full = teks_kirim
+            if st.session_state.file_teks: full = f"{st.session_state.file_teks}\n\nPertanyaan: {teks_kirim}"
             nama = st.session_state.user if st.session_state.user != "Tamu" else "teman"
             system = f"Kamu ARZY AI, asisten paling ramah. Nama user: {nama}. SELALU jawab Bahasa Indonesia santai. Kalo user bilang halo/hai/hi, sapa balik: 'Halooo {nama}! 👋😊 Apa kabar? Ada yang mau diceritain atau mau kita kerjain hari ini?' Pake emoji 1-2 aja. Abis jawab, tanya balik biar nyambung. Jangan bilang 'Kamu nanya:'."
             chat_bersih = [{"role": m["role"], "content": m["content"]} for m in st.session_state.chat]

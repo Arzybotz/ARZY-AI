@@ -1,167 +1,322 @@
+import os
 import streamlit as st
-import sqlite3, hashlib, random, os
-from groq import Groq
+import requests
+import base64
+from supabase import create_client
+import random
 
-# --- SETUP ---
-st.set_page_config(page_title="ARZY AI", page_icon="🤖", layout="wide", initial_sidebar_state="collapsed")
-client = Groq(api_key=st.secrets["GROQ_API_KEY"])
-DB = "arzy.db"
+st.set_page_config(page_title="ARZY AI", page_icon="logo.png.jpeg", layout="wide", initial_sidebar_state="collapsed")
 
-def db():
-    c = sqlite3.connect(DB)
-    c.execute("CREATE TABLE IF NOT EXISTS users (username TEXT PRIMARY KEY, password TEXT, email TEXT, sisa INTEGER DEFAULT 50)")
-    c.execute("CREATE TABLE IF NOT EXISTS chats (username TEXT, judul TEXT, isi TEXT)")
-    c.commit(); return c
+GROQ_KEY = os.getenv("GROQ_KEY", "")
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
-def hash_pw(p): return hashlib.sha256(p.encode()).hexdigest()
-def tanya_teks(msgs):
-    return client.chat.completions.create(model="llama-3.3-70b-versatile", messages=msgs).choices[0].message.content
-def tanya_gambar(img_bytes, prompt):
-    import base64
-    b64 = base64.b64encode(img_bytes).decode()
-    return client.chat.completions.create(model="meta-llama/llama-4-scout-17b-16e-instruct",
-        messages=[{"role":"user","content":[{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}"}}]}]).choices[0].message.content
-
-# --- STATE ---
-if "user" not in st.session_state: st.session_state.user = "Tamu"
-if "sisa_tamu" not in st.session_state: st.session_state.sisa_tamu = 9
-if "chat" not in st.session_state: st.session_state.chat = []
-if "sementara" not in st.session_state: st.session_state.sementara = False
-if "page" not in st.session_state: st.session_state.page = "chat"
-if "otp" not in st.session_state: st.session_state.otp = None
-
-# --- CSS DARK KAYAK CHATGPT ---
+# ===== CSS DARK KAYAK CHATGPT =====
 st.markdown("""
 <style>
 .stApp, .block-container { background:#000000 !important; }
 h1,h2,h3,p,span,label { color:white !important; }
-[data-testid="stSidebar"] { background:#171717 !important; }
-[data-testid="stSidebar"] button { background:#2F2F2F !important; color:white !important; border:none !important; border-radius:10px !important; width:100% !important; text-align:left !important; }
-.stButton>button { background:#2F2F2F !important; color:white !important; border-radius:20px !important; }
-input, textarea { background:#2F2F2F !important; color:white !important; border-radius:15px !important; }
+[data-testid="stSidebar"] { background-color:#171717 !important; }
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] span { color:white !important; }
+[data-testid="stSidebar"] button { background-color:#2F2F2F !important; color:white !important; border:none !important; border-radius:10px !important; }
+[data-testid="stSidebar"] button * { color:white !important; }
+/* Tombol Login biru kayak di gambar */
+div[data-testid="stSidebar"] button[kind="primary"] { background:#2A4A8F !important; }
+.user-bubble { background:#2B7FFF; color:white; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
+.ai-text { color:white; padding:10px 5px; line-height:1.6; margin-bottom:5px; }
+div[data-testid="stForm"] { border:1px solid #333 !important; border-radius:30px !important; padding:8px 8px 8px 16px !important; background:#2F2F2F !important; }
+div[data-testid="stForm"] input { border:none !important; box-shadow:none !important; font-size:15px !important; background:#2F2F2F !important; color:white !important; }
+div[data-testid="stForm"] button[kind="secondaryFormSubmit"] { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:42px !important; height:42px !important; font-size:18px !important; padding:0 !important; }
+div[data-testid="stForm"] [data-testid="stFileUploader"] { border:none !important; background:transparent !important; padding:0 !important; }
+div[data-testid="stForm"] [data-testid="stFileUploader"] section { border:none !important; background:transparent !important; padding:0 !important; min-height:0 !important; }
+div[data-testid="stForm"] [data-testid="stFileUploader"] button { border:none !important; background:transparent !important; color:#AAA !important; }
+div[data-testid="stForm"] [data-testid="stFileUploader"] small { display:none !important; }
 </style>
 """, unsafe_allow_html=True)
 
-# --- SIDEBAR HITAM BISA DIGESER ---
+def logo_bulat(size=40):
+    try:
+        with open("logo.png.jpeg", "rb") as f:
+            b64 = base64.b64encode(f.read()).decode()
+        return f'<img src="data:image/png;base64,{b64}" style="width:{size}px; height:{size}px; border-radius:50%; object-fit:cover;">'
+    except:
+        return "🤖"
+
+# ===== SESSION - DITAMBAH sementara + open_gambar =====
+if "chat_count" not in st.session_state: st.session_state.chat_count = 0
+if "show_register" not in st.session_state: st.session_state.show_register = False
+if "show_login" not in st.session_state: st.session_state.show_login = False
+if "show_lupa" not in st.session_state: st.session_state.show_lupa = False
+if "profile_pic" not in st.session_state: st.session_state.profile_pic = None
+if "is_guest" not in st.session_state: st.session_state.is_guest = True
+if "user" not in st.session_state: st.session_state.user = "Tamu"; st.session_state.email = ""
+if "otp_kode" not in st.session_state: st.session_state.otp_kode = ""
+if "messages" not in st.session_state: st.session_state.messages = []
+if "chat" not in st.session_state: st.session_state.chat = []
+if "history" not in st.session_state: st.session_state.history = []
+if "active" not in st.session_state: st.session_state.active = -1
+if "file_teks" not in st.session_state: st.session_state.file_teks = ""
+if "img_b64" not in st.session_state: st.session_state.img_b64 = ""
+if "img_preview" not in st.session_state: st.session_state.img_preview = None
+if "sementara" not in st.session_state: st.session_state.sementara = False
+if "open_gambar" not in st.session_state: st.session_state.open_gambar = False
+
+def simpan_ke_history():
+    # Kalo Obrolan Sementara ON, JANGAN simpan!
+    if st.session_state.sementara: return
+    if not st.session_state.chat: return
+    judul = st.session_state.chat[0]["content"][:30]
+    if st.session_state.active >= 0 and st.session_state.active < len(st.session_state.history):
+        st.session_state.history[st.session_state.active] = {"title": judul, "chat": list(st.session_state.chat)}
+    else:
+        st.session_state.history.insert(0, {"title": judul, "chat": list(st.session_state.chat)})
+        st.session_state.active = 0
+
+# ===== SIDEBAR HITAM - KAYAK GAMBAR =====
 with st.sidebar:
-    st.markdown("### 🤖 ARZY AI")
-    st.markdown(f"**{st.session_state.user}** • Mode {'Tamu' if st.session_state.user=='Tamu' else 'User'}")
-    if st.session_state.user == "Tamu":
-        st.info(f"Mode Tamu • Sisa {st.session_state.sisa_tamu} Chat")
-        if st.button("🔐 Login • Dapatkan 50 Chat"): st.session_state.page="login"; st.rerun()
-        if st.button("📝 Daftar Akun Baru"): st.session_state.page="daftar"; st.rerun()
+    c1, c2, c3 = st.columns([1, 2, 1])
+    with c2: st.image("logoArzyAI.png", width=150)
+    st.markdown("<p style='text-align:center; font-weight:bold; font-size:20px; margin-top:-10px;'>✨ ARZY AI</p>", unsafe_allow_html=True)
+    if st.session_state.is_guest:
+        st.markdown(f"<p style='text-align:center; background:#2F2F2F; padding:8px; border-radius:20px; font-size:13px;'>Mode Tamu • Sisa {10 - st.session_state.chat_count} Chat</p>", unsafe_allow_html=True)
+        if st.button("Login • Dapatkan 50 Chat", use_container_width=True, type="primary"):
+            st.session_state.show_login = True; st.session_state.show_register = False; st.session_state.show_lupa = False; st.rerun()
+        if st.button("Daftar Akun Baru", use_container_width=True):
+            st.session_state.show_register = True; st.session_state.show_login = False; st.rerun()
     else:
-        c = db(); r = c.execute("SELECT sisa FROM users WHERE username=?", (st.session_state.user,)).fetchone()
-        st.info(f"Sisa Chat: {r[0] if r else 0}")
-    if st.button("➕ Obrolan Baru"):
-        st.session_state.chat=[]; st.session_state.page="chat"; st.rerun()
-    if st.button("🖼️ Gambar"):
-        st.session_state.page="chat"; st.session_state.open_gambar=True; st.rerun()
+        st.success(f"Login sebagai **{st.session_state.user}**")
+        st.write(f"Sisa: {50 - st.session_state.chat_count} Chat")
+    if st.button("➕ Obrolan Baru", use_container_width=True):
+        simpan_ke_history()
+        st.session_state.chat = []; st.session_state.messages = []; st.session_state.active = -1
+        st.session_state.file_teks = ""; st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.rerun()
+    if st.button("🖼️ Gambar", use_container_width=True):
+        st.session_state.open_gambar = True; st.rerun()
+    # OBROLAN SEMENTARA
     st.session_state.sementara = st.toggle("👻 Obrolan Sementara", value=st.session_state.sementara)
-    if st.session_state.sementara: st.caption("ON: Chat tidak disimpan!")
-    st.markdown("---\n**Hari ini / Terbaru**")
-    if not st.session_state.sementara and st.session_state.user!="Tamu":
-        c=db(); rows=c.execute("SELECT DISTINCT judul FROM chats WHERE username=?", (st.session_state.user,)).fetchall()
-        for (j,) in rows:
-            if st.button(f"💬 {j}"): st.session_state.chat=[]; st.session_state.page="chat"; st.rerun()
-    if st.session_state.user!="Tamu":
-        if st.button("🔄 Ganti Akun"): st.session_state.user="Tamu"; st.session_state.chat=[]; st.session_state.page="login"; st.rerun()
-        if st.button("🚪 Logout"): st.session_state.user="Tamu"; st.session_state.chat=[]; st.rerun()
-        if st.button("🔑 Lupa Sandi • Reset via OTP"): st.session_state.page="lupa"; st.rerun()
-
-# --- LOGIN ---
-if st.session_state.page=="login":
-    st.markdown("<h1 style='text-align:center; margin-top:100px;'>Masuk ke ARZY AI</h1>", unsafe_allow_html=True)
-    u = st.text_input("Username"); p = st.text_input("Password", type="password")
-    if st.button("Login", use_container_width=True):
-        c=db(); r=c.execute("SELECT * FROM users WHERE username=? AND password=?", (u, hash_pw(p))).fetchone()
-        if r: st.session_state.user=u; st.session_state.chat=[]; st.session_state.page="chat"; st.success(f"Halooo {u}! 👋"); st.rerun()
-        else: st.error("Username / Password salah!")
-    if st.button("Belum punya akun? Daftar"): st.session_state.page="daftar"; st.rerun()
-    if st.button("Lupa Sandi?"): st.session_state.page="lupa"; st.rerun()
-    if st.button("Lanjut sebagai Tamu"): st.session_state.page="chat"; st.rerun()
-    st.stop()
-
-# --- DAFTAR ---
-if st.session_state.page=="daftar":
-    st.markdown("<h1 style='text-align:center; margin-top:80px;'>Daftar ARZY AI</h1>", unsafe_allow_html=True)
-    u = st.text_input("Username baru"); e = st.text_input("Email"); p = st.text_input("Password baru", type="password")
-    if st.button("Daftar • Dapet 50 Chat", use_container_width=True):
-        c=db()
-        try:
-            c.execute("INSERT INTO users VALUES (?,?,?,50)", (u, hash_pw(p), e)); c.commit()
-            st.session_state.user=u; st.session_state.page="chat"; st.success("Akun dibuat!"); st.rerun()
-        except: st.error("Username sudah dipakai!")
-    if st.button("Udah punya akun? Login"): st.session_state.page="login"; st.rerun()
-    st.stop()
-
-# --- LUPA SANDI OTP ---
-if st.session_state.page=="lupa":
-    st.markdown("<h1 style='text-align:center;'>Lupa Sandi</h1>", unsafe_allow_html=True)
-    u = st.text_input("Username")
-    if st.button("Kirim Kode OTP"):
-        st.session_state.otp = str(random.randint(100000,999999))
-        st.success(f"Kode OTP kamu (demo): {st.session_state.otp} - Di app asli dikirim ke email!")
-    otp_in = st.text_input("Masukkan OTP"); np = st.text_input("Password Baru", type="password")
-    if st.button("Reset Password"):
-        if otp_in==st.session_state.otp and np:
-            c=db(); c.execute("UPDATE users SET password=? WHERE username=?", (hash_pw(np), u)); c.commit()
-            st.success("Berhasil! Silakan Login"); st.session_state.page="login"; st.rerun()
-        else: st.error("OTP salah!")
-    if st.button("Balik ke Login"): st.session_state.page="login"; st.rerun()
-    st.stop()
-
-# --- CHAT UTAMA ---
-if not st.session_state.chat:
-    st.markdown("<h1 style='text-align:center; margin-top:120px; font-size:36px;'>Mulai dari mana?</h1>", unsafe_allow_html=True)
-    st.markdown(f"<p style='text-align:center; color:#AAAAAA;'>Halo! Saya ARZY AI 👋</p>", unsafe_allow_html=True)
-else:
-    for m in st.session_state.chat:
-        if m["role"]=="user":
-            st.markdown(f'<div style="display:flex; justify-content:flex-end; margin:8px 0;"><div style="background:#2A7FFF; color:white; padding:10px 15px; border-radius:20px; max-width:80%;">{m["content"]}</div></div>', unsafe_allow_html=True)
-        else:
-            st.markdown(f'<div style="color:white; padding:10px 5px;">{m["content"]}</div>', unsafe_allow_html=True)
-            c1,c2,c3,c4 = st.columns(4)
-            with c1:
-                if st.button("📋", key=f"c{m['content'][:15]}{len(m['content'])}"): st.toast("Disalin!")
-            with c2:
-                if st.button("👍", key=f"l{m['content'][:15]}{len(m['content'])}"): st.toast("Makasih! 😊")
-            with c3:
-                if st.button("👎", key=f"d{m['content'][:15]}{len(m['content'])}"): st.toast("Oke, aku perbaiki!")
-            with c4:
-                if st.button("↗️", key=f"s{m['content'][:15]}{len(m['content'])}"): st.toast("Link disalin!")
-
-# --- INPUT BAWAH ---
-st.markdown('<p style="text-align:center; color:#AAAAAA; font-size:12px;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
-with st.form("form_chat", clear_on_submit=True):
-    col1,col2 = st.columns([1,5])
-    with col1:
-        up = st.file_uploader("📎", type=["jpg","png","jpeg"], label_visibility="collapsed")
-    with col2:
-        teks = st.text_input("Tanya ARZY AI", label_visibility="collapsed", placeholder="Tanya ARZY AI...")
-    kirim = st.form_submit_button("➤ Kirim", use_container_width=True)
-
-if kirim and (teks or up):
-    # Cek sisa chat
-    if st.session_state.user=="Tamu":
-        if st.session_state.sisa_tamu<=0: st.error("Sisa chat tamu habis! Login biar dapet 50 chat!"); st.stop()
-        st.session_state.sisa_tamu-=1
+    if st.session_state.sementara: st.caption("ON: Chat tidak disimpan ke riwayat!")
+    st.markdown("**Hari ini / Terbaru**")
+    if not st.session_state.history: st.caption("Belum ada riwayat")
+    for i, h in enumerate(st.session_state.history):
+        c1, c2 = st.columns([4, 1])
+        with c1:
+            if st.button(f"💬 {h['title']}...", key=f"open_{i}", use_container_width=True):
+                simpan_ke_history(); st.session_state.chat = list(h["chat"]); st.session_state.active = i; st.rerun()
+        with c2:
+            if st.button("🗑️", key=f"del_{i}"):
+                st.session_state.history.pop(i)
+                if st.session_state.active == i: st.session_state.chat = []; st.session_state.active = -1
+                st.rerun()
+    st.markdown("---")
+    if not st.session_state.is_guest:
+        col_foto, col_nama = st.columns([1, 2])
+        with col_foto:
+            if st.session_state.profile_pic: st.image(st.session_state.profile_pic, width=50)
+            else: st.image("logo.png.jpeg", width=50)
+        with col_nama:
+            st.markdown(f"**{st.session_state.user}**"); st.caption(st.session_state.email if st.session_state.email else "Akun ARZY AI")
+        foto = st.file_uploader("Ganti Foto Profil", type=["png", "jpg", "jpeg"])
+        if foto: st.session_state.profile_pic = foto; st.rerun()
+        col_ganti, col_logout = st.columns(2)
+        with col_ganti:
+            if st.button("Ganti Akun", use_container_width=True): st.session_state.show_login = True; st.rerun()
+        with col_logout:
+            if st.button("Logout", use_container_width=True):
+                st.session_state.user = "Tamu"; st.session_state.email = ""; st.session_state.is_guest = True
+                st.session_state.profile_pic = None; st.session_state.chat_count = 0
+                st.session_state.messages = []; st.session_state.chat = []; st.rerun()
     else:
-        c=db(); s=c.execute("SELECT sisa FROM users WHERE username=?", (st.session_state.user,)).fetchone()[0]
-        if s<=0: st.error("Sisa chat habis!"); st.stop()
-        c.execute("UPDATE users SET sisa=sisa-1 WHERE username=?", (st.session_state.user,)); c.commit()
+        st.caption("Login dulu biar profil kamu muncul di sini!")
+    if st.button("Lupa Sandi • Reset via OTP"):
+        st.session_state.show_lupa = True; st.session_state.show_login = False; st.session_state.show_register = False; st.rerun()
 
-    st.session_state.chat.append({"role":"user","content":teks or "Tolong jelaskan gambar ini"})
-    nama = st.session_state.user if st.session_state.user!="Tamu" else "teman"
-    system = f"Kamu ARZY AI, asisten ramah. Nama user: {nama}. SELALU jawab Bahasa Indonesia santai. Kalo user bilang halo/hai, sapa balik: 'Halooo {nama}! 👋😊 Apa kabar? Ada yang mau diceritain atau mau kita kerjain hari ini?' Pake emoji 1-2 aja. Abis jawab, tanya balik biar nyambung. Jangan bilang 'Kamu nanya:'."
-    with st.spinner("ARZY AI lagi mikir..."):
-        if up:
-            jwb = tanya_gambar(up.read(), teks or "Jelaskan gambar ini pake Bahasa Indonesia")
+# ===== LUPA SANDI OTP =====
+if st.session_state.show_lupa:
+    col1, col2, col3 = st.columns([1, 1.2, 1])
+    with col2:
+        c1, c2, c3 = st.columns([1, 2, 1])
+        with c2: st.image("logoArzyAI.png", width=150)
+        st.markdown("<p style='text-align:center;'><b>Lupa Sandi</b></p>", unsafe_allow_html=True)
+        kontak = st.text_input("Email / Nomor HP", placeholder="contoh: budi@gmail.com / 0812xxxx")
+        if st.button("Kirim Kode OTP", use_container_width=True):
+            st.session_state.otp_kode = str(random.randint(100000, 999999))
+            st.success(f"Kode OTP terkirim ke {kontak} ! (Contoh: {st.session_state.otp_kode})")
+        otp_input = st.text_input("Masukkan Kode OTP", placeholder="6 digit")
+        new_pass = st.text_input("Password Baru", type="password", placeholder="Minimal 8 huruf")
+        st.caption("Password minimal 8 huruf")
+        if st.button("Reset Password", use_container_width=True, type="primary"):
+            if len(new_pass) < 8: st.error("Password baru minimal 8 huruf!")
+            elif otp_input == st.session_state.otp_kode and otp_input != "":
+                try: supabase.table("users").update({"password": new_pass}).eq("email", kontak).execute()
+                except: pass
+                st.success("Password berhasil direset! Silakan Login!")
+                st.session_state.show_lupa = False; st.session_state.show_login = True; st.rerun()
+            else: st.error("Kode OTP salah!")
+        if st.button("Kembali"): st.session_state.show_lupa = False; st.rerun()
+    st.stop()
+
+# ===== LOGIN =====
+if st.session_state.show_login:
+    col1, col2, col3 = st.columns([1, 1.2, 1])
+    with col2:
+        c1, c2, c3 = st.columns([1, 2, 1])
+        with c2: st.image("logoArzyAI.png", width=150)
+        st.markdown("<p style='text-align:center;'>Login ke Akun Kamu</p>", unsafe_allow_html=True)
+        username = st.text_input("Username", placeholder="Masukkan username")
+        password = st.text_input("Password", type="password", placeholder="Masukkan password")
+        if st.button("Login", use_container_width=True, type="primary"):
+            result = supabase.table("users").select("*").eq("username", username).eq("password", password).execute()
+            if result.data:
+                st.session_state.user = username
+                if result.data[0].get("email"): st.session_state.email = result.data[0]["email"]
+                st.session_state.is_guest = False; st.session_state.chat_count = 0; st.session_state.show_login = False
+                try: supabase.table("login_logs").insert({"username": username}).execute()
+                except: pass
+                st.rerun()
+            else: st.error("Username / Password salah! Cek RLS di Supabase udah mati belum!")
+        st.markdown("<p style='text-align:center; font-size:12px; color:grey;'>Akun coba-coba: arzy / arzy123</p>", unsafe_allow_html=True)
+        if st.button("Belum punya akun? Daftar"): st.session_state.show_register = True; st.session_state.show_login = False; st.rerun()
+        if st.button("Lupa Sandi?"): st.session_state.show_lupa = True; st.session_state.show_login = False; st.rerun()
+        if st.button("Lanjut sebagai Tamu"): st.session_state.show_login = False; st.session_state.is_guest = True; st.session_state.user = "Tamu"; st.rerun()
+    st.stop()
+
+# ===== DAFTAR =====
+if st.session_state.show_register:
+    col1, col2, col3 = st.columns([1, 1.2, 1])
+    with col2:
+        c1, c2, c3 = st.columns([1, 2, 1])
+        with c2: st.image("logoArzyAI.png", width=150)
+        st.markdown("### Daftar Akun Baru")
+        new_user = st.text_input("Username Baru", placeholder="Minimal 5 huruf, contoh: arzy123")
+        new_email = st.text_input("Email / Nomor HP", placeholder="Buat reset OTP kalo lupa sandi")
+        new_pass = st.text_input("Password Baru", type="password", placeholder="Minimal 8 huruf")
+        st.caption("Username minimal 5 huruf • Password minimal 8 huruf")
+        if st.button("Daftar Sekarang", use_container_width=True, type="primary"):
+            if not new_user or not new_pass: st.error("Isi dulu username + passwordnya!")
+            elif len(new_user) < 5: st.error("Username minimal 5 huruf! Contoh: arzy123, budi123")
+            elif len(new_pass) < 8: st.error("Password minimal 8 huruf!")
+            elif " " in new_user: st.error("Username gak boleh ada spasi!")
+            else:
+                try:
+                    supabase.table("users").insert({"username": new_user, "password": new_pass, "email": new_email}).execute()
+                    st.success("Berhasil daftar! Silahkan login!")
+                    st.session_state.show_register = False; st.session_state.show_login = True; st.rerun()
+                except: st.error("Username udah dipake! Coba yang lain!")
+        if st.button("Kembali ke Login"): st.session_state.show_register = False; st.session_state.show_login = True; st.rerun()
+    st.stop()
+
+# ===== TAMU ABIS 10 CHAT =====
+if st.session_state.is_guest and st.session_state.chat_count >= 10:
+    col1, col2, col3 = st.columns([1, 1.2, 1])
+    with col2:
+        c1, c2, c3 = st.columns([1, 2, 1])
+        with c2: st.image("logoArzyAI.png", width=150)
+        st.markdown("<p style='text-align:center;'><b>10 Chat Gratis Kamu Abis! Login biar dapet 50 Chat!</b></p>", unsafe_allow_html=True)
+        if st.button("Login Sekarang", use_container_width=True, type="primary"): st.session_state.show_login = True; st.rerun()
+    st.stop()
+
+# ===== FUNGSI GROQ =====
+def tanya_teks(pesan_list):
+    models = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "moonshotai/kimi-k2-instruct"]
+    for model in models:
+        try:
+            bersih = [{"role": m["role"], "content": str(m["content"])} for m in pesan_list if "content" in m and str(m["content"]).strip() != ""]
+            r = requests.post(GROQ_URL, headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"}, json={"model": model, "messages": bersih, "temperature": 0.7}, timeout=60)
+            j = r.json()
+            if "choices" in j: return j["choices"][0]["message"]["content"]
+        except: continue
+    return "Maaf, Groq lagi error. Coba lagi sebentar ya!"
+
+def tanya_gambar(prompt, img_b64):
+    for model in ["meta-llama/llama-4-maverick-17b-128e-instruct", "meta-llama/llama-4-scout-17b-16e-instruct"]:
+        try:
+            payload = {"model": model, "messages": [
+                {"role": "system", "content": "Kamu ARZY AI. SELALU jawab Bahasa Indonesia. Jelaskan gambar dengan detail."},
+                {"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"}}]}
+            ], "temperature": 0.7}
+            r = requests.post(GROQ_URL, headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"}, json=payload, timeout=60)
+            j = r.json()
+            if "choices" in j: return j["choices"][0]["message"]["content"]
+        except: continue
+    return "Maaf, Key kamu belum bisa baca gambar. Coba ketik aja isi gambarnya!"
+
+# ===== CHAT UTAMA - TAMPILAN CHATGPT =====
+if not st.session_state.chat:
+    st.markdown("<h1 style='text-align:center; margin-top:120px; font-size:42px; line-height:1.1;'>Mulai dari<br>mana?</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align:center; color:#AAAAAA; font-size:16px;'>Halo Saya ARZY AI</p>", unsafe_allow_html=True)
+else:
+    st.markdown("## ARZY AI")
+
+for m in st.session_state.chat:
+    if m["role"] == "user":
+        if "img" in m and m["img"]:
+            st.markdown(f'<div style="text-align:right; margin-bottom:5px;"><img src="data:image/jpeg;base64,{m["img"]}" style="width:200px; border-radius:12px;"></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="user-bubble">{m["content"]}</div>', unsafe_allow_html=True)
+    else:
+        st.markdown(f'<div class="ai-text">{m["content"]}</div>', unsafe_allow_html=True)
+        # Icon kayak ChatGPT
+        cc1, cc2, cc3, cc4 = st.columns(4)
+        with cc1:
+            if st.button("📋", key=f"c{m["content"][:12]}{len(m["content"])}"): st.toast("Disalin!")
+        with cc2:
+            if st.button("👍", key=f"l{m["content"][:12]}{len(m["content"])}"): st.toast("Makasih! 😊")
+        with cc3:
+            if st.button("👎", key=f"d{m["content"][:12]}{len(m["content"])}"): st.toast("Oke, aku perbaiki!")
+        with cc4:
+            if st.button("↗️", key=f"s{m["content"][:12]}{len(m["content"])}"): st.toast("Link disalin!")
+
+if st.session_state.img_preview is not None:
+    st.image(st.session_state.img_preview, width=150, caption="Gambar siap dikirim!")
+
+# Kalo klik Gambar di sidebar, langsung buka uploader
+if st.session_state.open_gambar:
+    st.info("📸 Pilih gambar yang mau ditanya ke ARZY AI!")
+    g = st.file_uploader("Pilih Gambar", type=["png","jpg","jpeg"], key="gambar_sidebar")
+    if g is not None:
+        st.session_state.img_b64 = base64.b64encode(g.getvalue()).decode()
+        st.session_state.img_preview = g.getvalue()
+        st.session_state.open_gambar = False; st.rerun()
+
+st.write("")
+st.markdown('<p style="text-align:center; color:#AAAAAA; font-size:12px;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
+with st.form("chat_form", clear_on_submit=True):
+    col1, col2, col3 = st.columns([6, 1.2, 0.8])
+    with col1: prompt = st.text_input("", placeholder="Tanya ARZY AI...", label_visibility="collapsed")
+    with col2: uploaded = st.file_uploader("📎", type=["png", "jpg", "jpeg", "pdf", "txt", "docx"], label_visibility="collapsed")
+    with col3: kirim = st.form_submit_button("➤")
+
+if uploaded is not None:
+    if uploaded.type.startswith("image"):
+        st.session_state.img_b64 = base64.b64encode(uploaded.getvalue()).decode()
+        st.session_state.img_preview = uploaded.getvalue(); st.session_state.file_teks = ""; st.rerun()
+    elif uploaded.type == "text/plain":
+        teks = uploaded.read().decode("utf-8", errors="ignore")
+        st.session_state.file_teks = f"Isi dokumen {uploaded.name}:\n{teks[:8000]}"
+        st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.success(f"Dokumen {uploaded.name} terbaca!")
+    elif uploaded.type == "application/pdf":
+        try:
+            import PyPDF2
+            pdf = PyPDF2.PdfReader(uploaded); teks = ""
+            for p in pdf.pages[:5]: teks += p.extract_text() or ""
+            st.session_state.file_teks = f"Isi PDF {uploaded.name}:\n{teks[:8000]}"
+            st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.success(f"PDF {uploaded.name} terbaca!")
+        except: st.error("Install dulu: pip install PyPDF2")
+
+if kirim and prompt:
+    st.session_state.chat.append({"role": "user", "content": prompt, "img": st.session_state.img_b64})
+    img_kirim = st.session_state.img_b64
+    st.session_state.img_b64 = ""; st.session_state.img_preview = None
+    with st.spinner("ARZY lagi mikir..."):
+        if img_kirim:
+            jawaban = tanya_gambar(prompt, img_kirim)
         else:
-            jwb = tanya_teks([{"role":"system","content":system}] + st.session_state.chat)
-    st.session_state.chat.append({"role":"assistant","content":jwb})
-    # Simpan kalo bukan sementara
-    if not st.session_state.sementara and st.session_state.user!="Tamu":
-        c=db(); judul = (teks or "Chat Gambar")[:30]
-        c.execute("INSERT INTO chats VALUES (?,?,?)", (st.session_state.user, judul, jwb)); c.commit()
+            full = prompt
+            if st.session_state.file_teks: full = f"{st.session_state.file_teks}\n\nPertanyaan: {prompt}"
+            nama = st.session_state.user if st.session_state.user != "Tamu" else "teman"
+            system = f"Kamu ARZY AI, asisten paling ramah. Nama user: {nama}. SELALU jawab Bahasa Indonesia santai. Kalo user bilang halo/hai/hi, sapa balik: 'Halooo {nama}! 👋😊 Apa kabar? Ada yang mau diceritain atau mau kita kerjain hari ini?' Pake emoji 1-2 aja. Abis jawab, tanya balik biar nyambung. Jangan bilang 'Kamu nanya:'."
+            chat_bersih = [{"role": m["role"], "content": m["content"]} for m in st.session_state.chat]
+            jawaban = tanya_teks([{"role": "system", "content": system}] + chat_bersih + ([{"role": "user", "content": full}] if st.session_state.file_teks else []))
+    st.session_state.chat.append({"role": "assistant", "content": jawaban})
+    st.session_state.chat_count += 1; st.session_state.file_teks = ""
+    simpan_ke_history()
     st.rerun()

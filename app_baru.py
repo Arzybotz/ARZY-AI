@@ -4,74 +4,102 @@ import requests
 import base64
 from supabase import create_client
 
-st.set_page_config(
-    page_title="ARZY AI",
-    page_icon="logoArzyAI.png",
-    layout="wide"
-)
+st.set_page_config(page_title="ARZY AI", page_icon="logoArzyAI.png", layout="wide")
 
-st.markdown("""
-<style>
-div[data-testid="stMain"] div.stButton > button {
-    background-color: white !important;
-    border: 1px solid #E5E5E5 !important;
-    border-radius: 10px !important;
-}
-div[data-testid="stMain"] div.stButton > button * {
-    color: black !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# Koneksi Supabase
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
-# ===== LOGIN & LIMIT =====
 if "chat_count" not in st.session_state:
     st.session_state.chat_count = 0
+if "show_register" not in st.session_state:
+    st.session_state.show_register = False
+if "profile_pic" not in st.session_state:
+    st.session_state.profile_pic = None
+if "is_guest" not in st.session_state:
+    st.session_state.is_guest = False
 
-if "user" in st.session_state:
-    # UDAH LOGIN
+# ===== SIDEBAR - KALO UDAH LOGIN =====
+if "user" in st.session_state and not st.session_state.is_guest:
     limit = 50
-    st.sidebar.write(f"Halo, {st.session_state.user}! 👋 Sisa: {limit - st.session_state.chat_count}")
+    if st.session_state.profile_pic:
+        st.sidebar.image(st.session_state.profile_pic, width=80)
+    else:
+        st.sidebar.image("logoArzyAI.png", width=80)
+    st.sidebar.write(f"Halo, {st.session_state.user}! 👋")
+    st.sidebar.write(f"Sisa: {limit - st.session_state.chat_count} Chat")
+    foto = st.sidebar.file_uploader("Ganti Foto Profil", type=["png","jpg","jpeg"])
+    if foto:
+        st.session_state.profile_pic = foto
+        st.rerun()
     if st.sidebar.button("Logout"):
         del st.session_state.user
+        st.session_state.profile_pic = None
+        st.session_state.is_guest = False
         st.rerun()
-
-    # ADMIN DASHBOARD - Cuma muncul kalo login pake admin
-    if st.session_state.user == "admin":
-        st.sidebar.markdown("---")
-        st.sidebar.markdown("### 📊 Admin Dashboard")
-        logs = supabase.table("login_logs").select("*").order("login_at", desc=True).limit(10).execute()
-        for log in logs.data:
-            st.sidebar.write(f"{log['username']} - {log['login_at']}")
-else:
-    # MODE TAMU
+elif "user" in st.session_state and st.session_state.is_guest:
     limit = 5
-    st.sidebar.write(f"Mode Tamu! Sisa: {limit - st.session_state.chat_count}")
-    st.sidebar.info("Login biar dapet 50 Chat!")
+    st.sidebar.write("Mode Tamu! Sisa: " + str(limit - st.session_state.chat_count))
+    if st.sidebar.button("Login biar dapet 50 Chat!"):
+        del st.session_state.user
+        st.session_state.is_guest = False
+        st.rerun()
+else:
+    limit = 5
 
-# ===== KALO CHAT HABIS / BELUM LOGIN, TAMPILIN LOGIN PAKE LOGO =====
-if "user" not in st.session_state and st.session_state.chat_count >= limit:
-    col1, col2, col3 = st.columns([1, 2, 1])
+# ===== HALAMAN LOGIN - LANGSUNG MUNCUL =====
+if "user" not in st.session_state:
+    col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
+        st.markdown("""<div style="background:white; padding:30px; border-radius:15px; box-shadow:0 4px 20px rgba(0,0,0,0.1); text-align:center;">""", unsafe_allow_html=True)
+        # LOGO AJA! GAK PAKE TULISAN ARZY AI LAGI! SOALNYA LOGO UDAH ADA TULISANNYA!
         st.image("logoArzyAI.png", width=150)
-        st.markdown("<h1 style='text-align:center;'>ARZY AI</h1>", unsafe_allow_html=True)
-        st.markdown("<p style='text-align:center;'>Login - Dapet 50 Chat Gratis!</p>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center;'>Login ke Akun Kamu</p>", unsafe_allow_html=True)
 
-        username = st.text_input("Username", placeholder="Username")
-        password = st.text_input("Password", type="password", placeholder="Password")
-        
-        if st.button("Login - Dapet 50 Chat! 🚀", use_container_width=True):
-            result = supabase.table("users").select("*").eq("username", username).eq("password", password).execute()
-            if result.data:
-                st.session_state.user = username
-                st.session_state.chat_count = 0
-                supabase.table("login_logs").insert({"username": username}).execute()
-                st.success("Login berhasil!")
+        if not st.session_state.show_register:
+            username = st.text_input("Username", placeholder="Masukkan username")
+            password = st.text_input("Password", type="password", placeholder="Masukkan password")
+            if st.button("Login", use_container_width=True, type="primary"):
+                result = supabase.table("users").select("*").eq("username", username).eq("password", password).execute()
+                if result.data:
+                    st.session_state.user = username
+                    st.session_state.is_guest = False
+                    st.session_state.chat_count = 0
+                    supabase.table("login_logs").insert({"username": username}).execute()
+                    st.rerun()
+                else:
+                    st.error("Username / Password salah! Kalo belum punya akun, klik Daftar dulu!")
+            st.markdown("<p style='text-align:center; font-size:12px; color:grey;'>Akun coba-coba: arzy / arzy123</p>", unsafe_allow_html=True)
+            c1, c2 = st.columns(2)
+            with c1:
+                if st.button("Belum punya akun? Daftar"):
+                    st.session_state.show_register = True
+                    st.rerun()
+            with c2:
+                if st.button("Lanjut sebagai Tamu"):
+                    st.session_state.user = "Tamu"
+                    st.session_state.is_guest = True
+                    st.session_state.chat_count = 0
+                    st.rerun()
+        else:
+            st.markdown("### Daftar Akun Baru")
+            st.markdown("Buat akun dulu biar bisa login!")
+            new_user = st.text_input("Username Baru", placeholder="Bikin username")
+            new_pass = st.text_input("Password Baru", type="password", placeholder="Bikin password")
+            if st.button("Daftar Sekarang", use_container_width=True, type="primary"):
+                if not new_user or not new_pass:
+                    st.error("Isi dulu username + passwordnya!")
+                else:
+                    try:
+                        supabase.table("users").insert({"username": new_user, "password": new_pass}).execute()
+                        st.success("Berhasil daftar! Silahkan login!")
+                        st.session_state.show_register = False
+                        st.rerun()
+                    except:
+                        st.error("Username udah dipake! Coba yang lain!")
+            if st.button("Kembali ke Login"):
+                st.session_state.show_register = False
                 st.rerun()
-            else:
-                st.error("Username / Password salah!")
+        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center; color:grey; font-size:12px;'>© 2024 ARZY AI • Kebijakan Privasi • Bantuan</p>", unsafe_allow_html=True)
     st.stop()
 GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"

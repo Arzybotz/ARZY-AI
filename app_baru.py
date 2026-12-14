@@ -11,39 +11,19 @@ GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
-# ===== CSS NGIKUTIN TEMA - LIGHT / DARK / SYSTEM =====
+# ===== CSS NGIKUTIN TEMA STREAMLIT =====
 st.markdown("""
 <style>
-/* Biar sidebar gak ilang, tombol > selalu keliatan */
-[data-testid="collapsedControl"] { display:block !important; color:#888 !important; }
-
-/* ===== DARK MODE ===== */
-@media (prefers-color-scheme: dark) {
-  .stApp, .block-container { background:#000000 !important; }
-  [data-testid="stSidebar"] { background-color:#171717 !important; }
-  [data-testid="stSidebar"] p, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] span { color:white !important; }
-  [data-testid="stSidebar"] button { background-color:#2F2F2F !important; color:white !important; border:none !important; }
-  h1,h2,h3,p,span,label { color:white !important; }
-  .ai-text { color:white !important; }
-  div[data-testid="stForm"] { background:#2F2F2F !important; border:1px solid #333 !important; }
-  div[data-testid="stForm"] input { background:#2F2F2F !important; color:white !important; }
-}
-/* ===== LIGHT MODE ===== */
-@media (prefers-color-scheme: light) {
-  .stApp, .block-container { background:#FFFFFF !important; }
-  [data-testid="stSidebar"] { background-color:#F0F2F6 !important; }
-  [data-testid="stSidebar"] p, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] span { color:black !important; }
-  [data-testid="stSidebar"] button { background-color:white !important; color:black !important; border:1px solid #DDD !important; }
-  h1,h2,h3,p,span,label { color:black !important; }
-  .ai-text { color:black !important; }
-  div[data-testid="stForm"] { background:white !important; border:1px solid #DDD !important; }
-  div[data-testid="stForm"] input { background:white !important; color:black !important; }
-}
-/* Bubble user selalu biru, di tema apapun */
+.stApp, .block-container { background-color: var(--background-color) !important; }
+[data-testid="stSidebar"] { background-color: var(--secondary-background-color) !important; }
+h1,h2,h3,p,span,label { color: var(--text-color) !important; }
+.ai-text { color: var(--text-color) !important; }
+div[data-testid="stForm"] { background-color: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:30px !important; padding:8px 8px 8px 16px !important; }
+div[data-testid="stForm"] input { background-color: transparent !important; color: var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:15px !important; }
+[data-testid="stSidebar"] button { background-color: var(--background-color) !important; color: var(--text-color) !important; border:1px solid var(--border-color) !important; border-radius:10px !important; }
+[data-testid="collapsedControl"] { display:block !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
-div[data-testid="stForm"] { border-radius:30px !important; padding:8px 8px 8px 16px !important; }
-div[data-testid="stForm"] input { border:none !important; box-shadow:none !important; font-size:15px !important; }
 div[data-testid="stForm"] button[kind="secondaryFormSubmit"] { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:42px !important; height:42px !important; font-size:18px !important; padding:0 !important; }
 div[data-testid="stForm"] [data-testid="stFileUploader"] { border:none !important; background:transparent !important; padding:0 !important; }
 div[data-testid="stForm"] [data-testid="stFileUploader"] section { border:none !important; background:transparent !important; padding:0 !important; min-height:0 !important; }
@@ -256,10 +236,10 @@ def tanya_gambar(prompt, img_b64):
         except: continue
     return "Maaf, Key kamu belum bisa baca gambar. Coba ketik aja isi gambarnya!"
 
-# ===== CHAT UTAMA =====
+# ===== CHAT UTAMA - JUDUL UDAH KECIL + 1 BARIS =====
 if not st.session_state.chat:
-    st.markdown("<h1 style='text-align:center; margin-top:120px; font-size:42px; line-height:1.1;'>Mulai dari<br>mana?</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align:center; color:#AAAAAA; font-size:16px;'>Halo Saya ARZY AI</p>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align:justify; text-align-last:center; margin-top:120px; font-size:28px; white-space:nowrap; letter-spacing:0.5px;'>Mulai dari mana?</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align:center; font-size:16px;'>Halo Saya ARZY AI</p>", unsafe_allow_html=True)
 else:
     st.markdown("## ARZY AI")
 
@@ -292,7 +272,7 @@ if st.session_state.open_gambar:
         st.session_state.open_gambar = False; st.rerun()
 
 st.write("")
-st.markdown('<p style="text-align:center; color:#AAAAAA; font-size:12px;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
+st.markdown('<p style="text-align:center; font-size:12px;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
 with st.form("chat_form", clear_on_submit=True):
     col1, col2, col3 = st.columns([6, 1.2, 0.8])
     with col1: prompt = st.text_input("", placeholder="Tanya ARZY AI...", label_visibility="collapsed")

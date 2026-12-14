@@ -1,5 +1,6 @@
 import os
 import streamlit as st
+import streamlit.components.v1 as components
 import requests
 import base64
 from supabase import create_client
@@ -11,6 +12,22 @@ GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
+# ===== TOMBOL ☰ BUATAN KITA - SELALU NONGOL DI MENU CHAT! =====
+components.html("""
+<div style="position:fixed; top:10px; left:10px; z-index:9999999;">
+  <button id="btn_menu" style="width:42px; height:42px; border-radius:50%; background:#2F2F2F; color:white; border:1px solid #555; font-size:22px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.5);">☰</button>
+</div>
+<script>
+document.getElementById('btn_menu').onclick = function() {
+  const doc = window.parent.document;
+  let btn = doc.querySelector('[data-testid="collapsedControl"]');
+  if (!btn) btn = doc.querySelector('[data-testid="stSidebarCollapseButton"]');
+  if (!btn) btn = doc.querySelector('[data-testid="stSidebarCollapsedControl"]');
+  if (btn) btn.click();
+};
+</script>
+""", height=0)
+
 st.markdown("""
 <style>
 .stApp, .block-container { background-color: #000000 !important; }
@@ -21,12 +38,12 @@ h1,h2,h3,p,span,label { color: white !important; }
 h1 { font-size: clamp(20px, 6vw, 28px) !important; white-space: normal !important; word-break: keep-all !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
-/* PANAH SIDEBAR - BUKA + TUTUP SELALU KELIATAN! */
-[data-testid="collapsedControl"] { display:flex !important; visibility:visible !important; opacity:1 !important; position:fixed !important; top:12px !important; left:12px !important; z-index:999999 !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; align-items:center !important; justify-content:center !important; box-shadow:0 2px 8px rgba(0,0,0,0.5) !important; }
+[data-testid="stHeader"] { background: transparent !important; z-index: 1 !important; }
+[data-testid="stToolbar"] { z-index: 1 !important; }
+[data-testid="collapsedControl"] { display:flex !important; visibility:visible !important; opacity:1 !important; position:fixed !important; top:60px !important; left:12px !important; z-index:999998 !important; background:#2F2F2F !important; border-radius:50% !important; width:38px !important; height:38px !important; align-items:center !important; justify-content:center !important; }
 [data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] { display:flex !important; visibility:visible !important; opacity:1 !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; align-items:center !important; justify-content:center !important; position:absolute !important; top:12px !important; right:12px !important; z-index:999999 !important; }
 [data-testid="collapsedControl"] svg, [data-testid="stSidebarCollapseButton"] svg { color:white !important; width:22px !important; height:22px !important; }
-.block-container { padding-top:55px !important; }
-/* BAR - 1 PILL! */
+.block-container { padding-top:60px !important; }
 [data-testid="stKey-bar_final"] { background:#2F2F2F !important; border-radius:999px !important; padding:6px 8px !important; margin:0px 10px !important; border:1px solid #3D3D3D !important; }
 [data-testid="stKey-bar_final"] > div > div > div[data-testid="stHorizontalBlock"] { flex-direction:row !important; flex-wrap:nowrap !important; display:flex !important; gap:4px !important; align-items:center !important; }
 [data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(1) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }

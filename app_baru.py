@@ -1,7 +1,6 @@
 # ===== ARZY-AI =====
 # BY. ARZY-PROJECT
 # ARZY_ANGKASA
-# @MHMD.PUTRA19
 import os, streamlit as st, requests, base64, random
 from supabase import create_client
 st.set_page_config(page_title="ARZY AI", page_icon="logo.png.jpeg", layout="wide", initial_sidebar_state="expanded")

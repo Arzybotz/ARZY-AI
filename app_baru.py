@@ -13,47 +13,42 @@ st.markdown("""
 .stApp, .block-container { background-color: var(--background-color) !important; }
 .block-container h1, .block-container h2, .block-container h3, .block-container p, .block-container span, .block-container label { color: var(--text-color) !important; }
 .ai-text { color: var(--text-color) !important; }
-[data-testid="stSidebar"] { background-color: #000000 !important; width: min(280px, 85vw) !important; min-width: 0px !important; }
+
+/* ===== SIDEBAR ===== */
+[data-testid="stSidebar"] { background-color: #000000 !important; }
 [data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1 { color: white !important; }
 [data-testid="stSidebar"] button { background-color: #111111 !important; color: white !important; border:1px solid #333 !important; border-radius:10px !important; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #888 !important; }
+[data-testid="collapsedControl"] { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+[data-testid="stHeader"] { background: transparent !important; visibility: visible !important; }
+
 h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; word-break:break-word !important; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
-[data-testid="stHeader"] { background: transparent !important; }
-[data-testid="collapsedControl"] { position:fixed !important; top:12px !important; left:260px !important; z-index:999999 !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; display:flex !important; align-items:center !important; justify-content:center !important; opacity:1 !important; visibility:visible !important; }
-section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { position:absolute !important; top:12px !important; right:12px !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; opacity:1 !important; visibility:visible !important; display:flex !important; }
-@media (max-width: 768px) { [data-testid="collapsedControl"] { left:82vw !important; } }
-.block-container { padding-top:60px !important; padding-bottom:10px !important; }
+.block-container { padding-top:60px !important; padding-bottom:10px !important; max-width: 800px !important; margin: 0 auto !important; }
 
-/* Sembunyiin tombol Fork / Mahkota Streamlit biar gak numpuk bar! */
+/* Sembunyiin tombol Fork / Mahkota Streamlit! */
 [data-testid="stToolbar"], [data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; visibility:hidden !important; }
 .stAppDeployButton, div[data-testid="stAppDeployButton"] { display:none !important; }
 
-/* ===== BAWAH: 1 KOLOM LURUS! PERSIS FOTO KAMU! ===== */
-[data-testid="stKey-bottom_wrap"] { width:100% !important; max-width:100% !important; box-sizing:border-box !important; padding:0px 10px 10px 10px !important; margin:0px !important; overflow:visible !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stHorizontalBlock"] { gap:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="column"] { padding:0px !important; margin:0px !important; }
-[data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; }
+/* ===== KOLOM BAWAH: DI TENGAH! ===== */
+[data-testid="stKey-bottom_wrap"] { width:100% !important; max-width: 720px !important; margin: 0 auto !important; box-sizing:border-box !important; padding:0px 10px 12px 10px !important; overflow:visible !important; display:block !important; }
+[data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; width:100% !important; }
 
-/* ===== TOMBOL + YANG DILINGKARI MERAH! KECIL, ADA PANAH v! ===== */
+/* ===== TOMBOL + NGIKUTIN TEMA! UDAH DIPASANG! ===== */
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
   background: var(--secondary-background-color) !important;
   border: 1px solid var(--border-color) !important;
+  color: var(--text-color) !important;
   border-radius: 10px !important;
   font-size: 18px !important;
   font-weight: 600 !important;
-  color: var(--text-color) !important;
   padding: 4px 10px !important;
   margin: 0px 0px 10px 0px !important;
   width: 58px !important;
   height: 38px !important;
   min-width: 58px !important;
   box-shadow: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 2px !important;
 }
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after {
   content: "v" !important;
@@ -62,24 +57,28 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { posit
   margin-left: 2px !important;
 }
 
-/* ===== KOLOM BAWAH YANG DILINGKARI HIJAU! ===== */
+/* ===== KOLOM BAWAH! ===== */
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0px !important; margin: 0px !important; width: 100% !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="stHorizontalBlock"] { gap: 8px !important; flex-wrap: nowrap !important; align-items: center !important; }
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] > div { display: flex !important; gap: 8px !important; flex-wrap: nowrap !important; align-items: center !important; width: 100% !important; }
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"] { padding:0px !important; margin:0px !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; min-width: 0px !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex: 0 0 46px !important; min-width: 46px !important; max-width: 46px !important; overflow: visible !important; }
-/* Input-nya jadi pil abu-abu, persis foto! */
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
   background: var(--secondary-background-color) !important;
   border: 1px solid var(--border-color) !important;
+  color: var(--text-color) !important;
   border-radius: 12px !important;
   font-size: 16px !important;
   padding: 12px 14px !important;
   height: 48px !important;
   box-shadow: none !important;
+  width: 100% !important;
 }
-/* Tombol kirim biru bulet di kanan luar, persis foto! */
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] button {
-  background: #2B7FFF !important;
+
+/* ===== TOMBOL ➤ NGIKUTIN TEMA! UDAH DIPASANG! ===== */
+div[data-testid="stFormSubmitButton"] > button, [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] button {
+  background: var(--primary-color) !important;
+  background-color: var(--primary-color) !important;
   color: white !important;
   border: none !important;
   border-radius: 50% !important;
@@ -87,13 +86,46 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { posit
   height: 46px !important;
   min-width: 46px !important;
   font-size: 20px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  padding: 0px !important;
+}
+div[data-testid="stFormSubmitButton"] > button p, [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] button p { color: white !important; font-size: 20px !important; }
+
+/* ===== TERANG VS GELAP - BEDA JELAS! ===== */
+/* Mode TERANG: + abu muda, ➤ biru tua */
+[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
+  background: #F0F0F0 !important;
+  border-color: #E0E0E0 !important;
+  color: black !important;
+}
+[data-theme="light"] div[data-testid="stFormSubmitButton"] > button {
+  background: #2B7FFF !important;
+  background-color: #2B7FFF !important;
+  color: white !important;
+}
+/* Mode GELAP: + abu gelap, ➤ biru muda biar keliatan! */
+[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
+  background: #262730 !important;
+  border-color: #3A3A3A !important;
+  color: white !important;
+}
+[data-theme="dark"] div[data-testid="stFormSubmitButton"] > button {
+  background: #4D9FFF !important;
+  background-color: #4D9FFF !important;
+  color: white !important;
+}
+[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
+  background: #262730 !important;
+  border-color: #3A3A3A !important;
+  color: white !important;
+}
+[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
+  background: #F0F0F0 !important;
+  border-color: #E0E0E0 !important;
+  color: black !important;
 }
 @media (max-width: 768px) {
-  [data-testid="stKey-bottom_wrap"] { padding: 0px 8px 10px 8px !important; }
-  [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { font-size: 15px !important; }
+  .block-container { max-width: 100% !important; }
+  [data-testid="stKey-bottom_wrap"] { max-width: 100% !important; padding: 0px 8px 10px 8px !important; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -101,7 +133,6 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { posit
 for k,v in {"chat_count":0,"show_register":False,"show_login":False,"show_lupa":False,"is_guest":True,"user":"Tamu","email":"","otp_kode":"","chat":[],"history":[],"active":-1,"sementara":False,"open_gambar":False,"show_camera":False,"show_lainnya":False,"show_pustaka":False,"attachments":[],"up_nonce":0}.items():
     if k not in st.session_state: st.session_state[k]=v
 
-# ANTI-DUPLIKAT
 _uniq=[]; _seen=set()
 for _a in st.session_state.attachments:
     _sig=(_a.get("type"), _a.get("nama"))
@@ -286,7 +317,6 @@ if st.session_state.show_camera:
         st.session_state.show_camera=False; st.rerun()
     if st.button("❌ Tutup Kamera"): st.session_state.show_camera=False; st.rerun()
 
-# ===== CHIP LAMPIRAN DI ATAS BAR! =====
 for idx, a in enumerate(list(st.session_state.attachments)):
     c1,c2=st.columns([6,1])
     with c1:
@@ -296,12 +326,8 @@ for idx, a in enumerate(list(st.session_state.attachments)):
     with c2:
         if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
 
-# ===== BAWAH: 1 KOLOM! PERSIS FOTO! =====
-# DISCLAIMER -> + (BUKA FILE) -> KOLOM INPUT!
 with st.container(key="bottom_wrap"):
     st.markdown('<p class="disclaimer">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
-
-    # ===== YANG DILINGKARI MERAH: + BUAT BUKA FILE! =====
     with st.popover("+"):
         st.markdown("**Buka File**")
         st.caption("Pilih file-nya, nanti muncul di atas bar, baru ketik pertanyaan!")
@@ -335,8 +361,6 @@ with st.container(key="bottom_wrap"):
                 except: teks_dok=""
                 st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
             st.session_state.up_nonce += 1; st.rerun()
-
-    # ===== YANG DILINGKARI HIJAU: KOLOM DI BAWAHNYA! =====
     with st.form(key="bar_final", clear_on_submit=True):
         col_teks,col_kirim=st.columns([6,1])
         with col_teks:
@@ -345,7 +369,6 @@ with st.container(key="bottom_wrap"):
         with col_kirim:
             kirim=st.form_submit_button("➤", use_container_width=True)
 
-# ===== KIRIM! FILE + PERTANYAAN KEKIRIM BARENG, BARU DIJAWAB! =====
 if kirim and (prompt or st.session_state.attachments):
     atts=list(st.session_state.attachments)
     if not prompt and atts:

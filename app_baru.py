@@ -18,26 +18,35 @@ st.markdown("""
 [data-testid="stSidebar"] button { background-color: #111111 !important; color: white !important; border:1px solid #333 !important; border-radius:10px !important; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #888 !important; }
 h1 { font-size: clamp(20px, 6vw, 28px) !important; }
-.user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
+.user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; word-break:break-word !important; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
 [data-testid="stHeader"] { background: transparent !important; }
 [data-testid="collapsedControl"] { position:fixed !important; top:12px !important; left:260px !important; z-index:999999 !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; display:flex !important; align-items:center !important; justify-content:center !important; opacity:1 !important; visibility:visible !important; }
 section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { position:absolute !important; top:12px !important; right:12px !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; opacity:1 !important; visibility:visible !important; display:flex !important; }
 @media (max-width: 768px) { [data-testid="collapsedControl"] { left:82vw !important; } }
 .block-container { padding-top:60px !important; padding-bottom:10px !important; }
-/* ===== BAWAH: 1 PIL DOANG! ===== */
-[data-testid="stKey-bottom_wrap"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 8px !important; margin:0px 10px !important; box-sizing:border-box !important; overflow:visible !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stHorizontalBlock"] { gap:0px !important; align-items:center !important; flex-wrap:nowrap !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="column"] { background:transparent !important; padding:0px !important; margin:0px !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background:transparent !important; border:none !important; box-shadow:none !important; font-size:24px !important; color:var(--text-color) !important; padding:0px 6px !important; width:40px !important; min-width:40px !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background:transparent !important; border:none !important; box-shadow:none !important; padding:0px !important; margin:0px !important; width:100% !important; }
+
+/* ===== SEMBUNYIIN TOMBOL FORK / MAHKOTA STREAMLIT BIAR GAK NUMPUK BAR! ===== */
+[data-testid="stToolbar"], [data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; visibility:hidden !important; }
+.stAppDeployButton, div[data-testid="stAppDeployButton"] { display:none !important; }
+
+/* ===== KOLOM BAWAH: 1 KOLOM LURUS! KAYAK FOTO KAMU! ===== */
+[data-testid="stKey-bottom_wrap"] { width:100% !important; max-width:100% !important; box-sizing:border-box !important; padding:0px 10px !important; margin:0px !important; overflow:visible !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="stHorizontalBlock"] { gap:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="column"] { padding:0px !important; margin:0px !important; }
+/* Disclaimer di atas, rata tengah, kecil! */
+[data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; }
+/* + di atas, kotak kecil, kiri-nya sama kayak bar! */
+[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background:var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:12px !important; font-size:18px !important; color:var(--text-color) !important; padding:6px 14px !important; margin:0px 0px 8px 0px !important; box-shadow:none !important; width:auto !important; }
+/* Bar di bawah, 1 pil full! */
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px 6px 12px !important; margin:0px !important; width:100% !important; box-sizing:border-box !important; overflow:visible !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="stHorizontalBlock"] { gap:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex:1 1 auto !important; min-width:0px !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex:0 0 42px !important; min-width:42px !important; max-width:42px !important; overflow:visible !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { background:transparent !important; border:none !important; box-shadow:none !important; font-size:16px !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; min-width:38px !important; }
 @media (max-width: 768px) {
-  [data-testid="stKey-bottom_wrap"] { margin:0px 8px !important; padding:5px 6px !important; }
+  [data-testid="stKey-bottom_wrap"] { padding:0px 8px !important; }
   [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { font-size:15px !important; }
 }
 </style>
@@ -46,7 +55,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { posit
 for k,v in {"chat_count":0,"show_register":False,"show_login":False,"show_lupa":False,"is_guest":True,"user":"Tamu","email":"","otp_kode":"","chat":[],"history":[],"active":-1,"sementara":False,"open_gambar":False,"show_camera":False,"show_lainnya":False,"show_pustaka":False,"attachments":[],"up_nonce":0}.items():
     if k not in st.session_state: st.session_state[k]=v
 
-# ANTI-DUPLIKAT - BERSIHIN CHIP YANG NUMPUK
+# ANTI-DUPLIKAT
 _uniq=[]; _seen=set()
 for _a in st.session_state.attachments:
     _sig=(_a.get("type"), _a.get("nama"))
@@ -209,7 +218,7 @@ for m in st.session_state.chat:
     if m["role"]=="user":
         for a in m.get("attachments",[]):
             if a["type"]=="gambar": st.markdown(f'<div style="text-align:right;"><img src="data:image/jpeg;base64,{a["b64"]}" style="width:200px;border-radius:12px;margin-bottom:5px;"></div>', unsafe_allow_html=True)
-            elif a["type"]=="file": st.markdown(f'<div style="text-align:right;margin-bottom:5px;"><span style="background:#333;color:white;padding:8px 12px;border-radius:12px;display:inline-block;">📄 {a["nama"]}</span></div>', unsafe_allow_html=True)
+            elif a["type"]=="file": st.markdown(f'<div style="text-align:right;margin-bottom:5px;"><span style="background:#333;color:white;padding:8px 12px;border-radius:12px;display:inline-block;max-width:85%;word-break:break-word;text-align:left;">📄 {a["nama"]}</span></div>', unsafe_allow_html=True)
             elif a["type"]=="vn": st.markdown(f'<div style="text-align:right;margin-bottom:5px;"><span style="background:#333;color:white;padding:8px 12px;border-radius:12px;display:inline-block;">🎤 {a["teks"]}</span></div>', unsafe_allow_html=True)
         st.markdown(f'<div class="user-bubble">{m["content"]}</div>', unsafe_allow_html=True)
     else: st.markdown(f'<div class="ai-text">{m["content"]}</div>', unsafe_allow_html=True)
@@ -241,54 +250,55 @@ for idx, a in enumerate(list(st.session_state.attachments)):
     with c2:
         if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
 
-# ===== BAWAH: 1 PIL! [ + | TEKS | ➤ ] =====
+# ===== BAWAH: 1 KOLOM! DISCLAIMER -> + -> BAR! KAYAK FOTO KAMU! =====
 with st.container(key="bottom_wrap"):
-    col_plus, col_bar = st.columns([0.6, 9.4])
-    with col_plus:
-        with st.popover("+"):
-            st.markdown("**Upload - File Apapun!**")
-            st.caption("Upload dulu, baru ketik pertanyaan, baru pencet ➤")
-            up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key=f"plus_gambar_{st.session_state.up_nonce}")
-            up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx","pptx"], key=f"plus_dok_{st.session_state.up_nonce}")
-            if st.button("📸 Kamera", use_container_width=True): st.session_state.show_camera=True; st.rerun()
-            with st.popover("🎤 Suara / VN"):
-                audio=st.audio_input("Ngomong di sini!", key="mic_input")
-                if audio is not None:
-                    with st.spinner("Dengerin suara kamu..."):
-                        try:
-                            r=requests.post("https://api.groq.com/openai/v1/audio/transcriptions", headers={"Authorization":f"Bearer {GROQ_KEY}"}, files={"file":("suara.wav",audio.getvalue())}, data={"model":"whisper-large-v3"}, timeout=60)
-                            teks_vn=r.json().get("text","")
-                            if teks_vn and not any(a.get("teks")==teks_vn for a in st.session_state.attachments):
-                                st.session_state.attachments.append({"type":"vn","nama":"voice-note.wav","teks":teks_vn})
-                            st.session_state.up_nonce += 1; st.rerun()
-                        except: st.error("Mic gagal! Izinkan mic di browser HP kamu dulu!")
-            if up_gambar is not None:
-                if not any(a.get("nama")==up_gambar.name for a in st.session_state.attachments):
-                    st.session_state.attachments.append({"type":"gambar","nama":up_gambar.name,"b64":base64.b64encode(up_gambar.getvalue()).decode()})
-                st.session_state.up_nonce += 1; st.rerun()
-            if up_dok is not None:
-                if not any(a.get("nama")==up_dok.name for a in st.session_state.attachments):
-                    teks_dok=""
+    st.markdown('<p class="disclaimer">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
+
+    # + DI ATAS, KOTAK KECIL, KIRI-NYA SAMA KAYAK BAR!
+    with st.popover("+ ▽"):
+        st.markdown("**Upload - File Apapun!**")
+        st.caption("Upload dulu, baru ketik pertanyaan, baru pencet ➤")
+        up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key=f"plus_gambar_{st.session_state.up_nonce}")
+        up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx","pptx"], key=f"plus_dok_{st.session_state.up_nonce}")
+        if st.button("📸 Kamera", use_container_width=True): st.session_state.show_camera=True; st.rerun()
+        with st.popover("🎤 Suara / VN"):
+            audio=st.audio_input("Ngomong di sini!", key="mic_input")
+            if audio is not None:
+                with st.spinner("Dengerin suara kamu..."):
                     try:
-                        if up_dok.type=="application/pdf":
-                            import PyPDF2
-                            pdf=PyPDF2.PdfReader(up_dok)
-                            for p in pdf.pages[:10]: teks_dok+=p.extract_text() or ""
-                        else: teks_dok=up_dok.read().decode("utf-8", errors="ignore")
-                    except: teks_dok=""
-                    st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
-                st.session_state.up_nonce += 1; st.rerun()
-    with col_bar:
-        with st.form(key="bar_final", clear_on_submit=True):
-            col_teks,col_kirim=st.columns([6,1])
-            with col_teks:
-                ph="Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
-                prompt=st.text_input("", placeholder=ph, label_visibility="collapsed", key="input_teks")
-            with col_kirim:
-                kirim=st.form_submit_button("➤", use_container_width=True)
+                        r=requests.post("https://api.groq.com/openai/v1/audio/transcriptions", headers={"Authorization":f"Bearer {GROQ_KEY}"}, files={"file":("suara.wav",audio.getvalue())}, data={"model":"whisper-large-v3"}, timeout=60)
+                        teks_vn=r.json().get("text","")
+                        if teks_vn and not any(a.get("teks")==teks_vn for a in st.session_state.attachments):
+                            st.session_state.attachments.append({"type":"vn","nama":"voice-note.wav","teks":teks_vn})
+                        st.session_state.up_nonce += 1; st.rerun()
+                    except: st.error("Mic gagal! Izinkan mic di browser HP kamu dulu!")
+        if up_gambar is not None:
+            if not any(a.get("nama")==up_gambar.name for a in st.session_state.attachments):
+                st.session_state.attachments.append({"type":"gambar","nama":up_gambar.name,"b64":base64.b64encode(up_gambar.getvalue()).decode()})
+            st.session_state.up_nonce += 1; st.rerun()
+        if up_dok is not None:
+            if not any(a.get("nama")==up_dok.name for a in st.session_state.attachments):
+                teks_dok=""
+                try:
+                    if up_dok.type=="application/pdf":
+                        import PyPDF2
+                        pdf=PyPDF2.PdfReader(up_dok)
+                        for p in pdf.pages[:10]: teks_dok+=p.extract_text() or ""
+                    else: teks_dok=up_dok.read().decode("utf-8", errors="ignore")
+                except: teks_dok=""
+                st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
+            st.session_state.up_nonce += 1; st.rerun()
 
-st.markdown('<p style="text-align:center;font-size:12px;opacity:0.6;">ARZY AI dapat membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
+    # BAR DI BAWAHNYA, 1 PIL FULL!
+    with st.form(key="bar_final", clear_on_submit=True):
+        col_teks,col_kirim=st.columns([6,1])
+        with col_teks:
+            ph="Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
+            prompt=st.text_input("", placeholder=ph, label_visibility="collapsed", key="input_teks")
+        with col_kirim:
+            kirim=st.form_submit_button("➤", use_container_width=True)
 
+# ===== KIRIM! FILE + PERTANYAAN KEKIRIM BARENG, BARU DIJAWAB! =====
 if kirim and (prompt or st.session_state.attachments):
     atts=list(st.session_state.attachments)
     if not prompt and atts:
@@ -313,4 +323,3 @@ if kirim and (prompt or st.session_state.attachments):
             jawaban=tanya_teks([{"role":"system","content":system}]+chat_bersih+([{"role":"user","content":full}] if atts else []))
     st.session_state.chat.append({"role":"assistant","content":jawaban})
     st.session_state.chat_count+=1; simpan_ke_history(); st.rerun()
-  

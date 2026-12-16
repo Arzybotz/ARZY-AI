@@ -9,6 +9,45 @@ GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
+# ===== SAKLAR MAINTENANCE! =====
+MAINTENANCE_MODE = False
+
+if MAINTENANCE_MODE:
+    try:
+        with open("logo.png.jpeg","rb") as f: b64_logo = base64.b64encode(f.read()).decode()
+        logo_html = f'<img src="data:image/jpeg;base64,{b64_logo}" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:2px solid #2B7FFF;box-shadow:0 0 30px #2B7FFF;">'
+    except:
+        logo_html = '<div style="font-size:80px;">🤖</div>'
+    try:
+        with open("robot.png","rb") as f: b64_robot = base64.b64encode(f.read()).decode()
+        robot_html = f'<img src="data:image/png;base64,{b64_robot}" style="width:200px;height:200px;object-fit:contain;" class="robot-img">'
+    except:
+        robot_html = '<div style="font-size:80px;"><span class="robot">🤖</span> <span class="gear">⚙️</span></div>'
+    st.markdown(f"""
+    <style>
+    @keyframes muter {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
+    @keyframes ngambang {{ 0%,100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-12px); }} }}
+    .gear {{ font-size: 50px; display: inline-block; animation: muter 3s linear infinite; }}
+    .robot {{ font-size: 70px; display: inline-block; animation: ngambang 2s ease-in-out infinite; }}
+    .robot-img {{ animation: ngambang 2s ease-in-out infinite; }}
+    .block-container {{ max-width: 600px !important; margin: 0 auto !important; padding-top: 40px !important; text-align: center !important; }}
+    [data-testid="stSidebar"] {{ display: none !important; }}
+    [data-testid="collapsedControl"] {{ display: none !important; }}
+    </style>
+    <div style="text-align:center;">
+        {logo_html}
+        <p style="font-size:20px;font-weight:800;color:#2B7FFF;margin:10px 0 0 0;">ARZY AI</p>
+        <p style="font-size:12px;opacity:0.6;margin:0;">— ARZY-PROJECT —</p>
+        <div style="margin:25px 0 10px 0;">{robot_html}</div>
+        <h1 style="font-size:32px;font-weight:800;margin:5px 0;">ARZY AI Lagi<br><span style="color:#2B7FFF;">Maintenance!</span></h1>
+        <p style="font-size:16px;opacity:0.7;line-height:1.6;">Maaf ya! ARZY AI lagi dibenerin dulu<br>biar makin ngebut! Coba balik lagi<br>sebentar ya!</p>
+        <p style="font-size:13px;opacity:0.5;margin-top:20px;">- Tim ARZY-PROJECT -</p>
+    </div>
+    """, unsafe_allow_html=True)
+    if st.button("🔄 Cek Lagi", use_container_width=True):
+        st.rerun()
+    st.stop()
+
 st.markdown("""
 <style>
 .stApp, .block-container { background-color: var(--background-color) !important; }
@@ -49,11 +88,14 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 }
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "v" !important; font-size: 10px !important; opacity: 0.7 !important; margin-left: 2px !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0px !important; margin: 0px !important; width: 100% !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] { background: var(--secondary-background-color) !important; border: 1px solid var(--border-color) !important; border-radius: 14px !important; padding: 6px 6px 6px 12px !important; width: 100% !important; box-sizing: border-box !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="stHorizontalBlock"] { gap: 0px !important; flex-wrap: nowrap !important; align-items: center !important; width: 100% !important; background: transparent !important; border: none !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="column"] { padding:0px !important; margin:0px !important; background: transparent !important; }
+
+/* ===== TOMBOL BIRU DIKUNCI NYATU DI DALEM PIL! GAK BOLEH JATOH KE BAWAH! ===== */
+[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] { background: var(--secondary-background-color) !important; border: 1px solid var(--border-color) !important; border-radius: 14px !important; padding: 6px 6px 6px 12px !important; width: 100% !important; box-sizing: border-box !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] > div { width: 100% !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="stHorizontalBlock"] { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 0px !important; width: 100% !important; align-items: center !important; background: transparent !important; border: none !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="column"] { flex-shrink: 1 !important; min-width: 0px !important; width: auto !important; padding:0px !important; margin:0px !important; background: transparent !important; }
 [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; min-width: 0px !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="column"]:nth-child(2) { flex: 0 0 36px !important; min-width: 36px !important; max-width: 36px !important; overflow: visible !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="column"]:nth-child(2) { flex: 0 0 36px !important; min-width: 36px !important; max-width: 36px !important; width: 36px !important; overflow: visible !important; }
 [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] input {
   background: transparent !important;
   border: none !important;
@@ -94,6 +136,7 @@ div[data-testid="stFormSubmitButton"] > button p { color: white !important; font
 @media (max-width: 768px) {
   .block-container { max-width: 100% !important; }
   [data-testid="stKey-bottom_wrap"] { max-width: 100% !important; padding: 0px 8px 10px 8px !important; }
+  [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="stHorizontalBlock"] { flex-direction: row !important; flex-wrap: nowrap !important; }
 }
 </style>
 """, unsafe_allow_html=True)

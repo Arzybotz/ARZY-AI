@@ -40,21 +40,21 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { posit
 @media (max-width: 768px) { [data-testid="collapsedControl"] { left:82vw !important; } }
 .block-container { padding-top:60px !important; }
 
-/* ===== BAR SATU KOLOM! GAK MISAH-MISAH! ===== */
+/* ===== PANAH SELALU MUNCUL! GAK PAKE HOVER! ===== */
+[data-testid="collapsedControl"] { opacity: 1 !important; visibility: visible !important; display: flex !important; }
+[data-testid="stSidebarCollapseButton"] { opacity: 1 !important; visibility: visible !important; display: flex !important; }
+section[data-testid="stSidebar"] > div { opacity: 1 !important; visibility: visible !important; }
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { opacity: 1 !important; visibility: visible !important; display: flex !important; }
+
+/* ===== BAR TEKS + KIRIM NYATU! ===== */
 [data-testid="stKey-bar_final"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px !important; margin:0px 10px !important; overflow:hidden !important; }
-[data-testid="stKey-bar_final"] > div { padding:0px !important; gap:0px !important; }
-[data-testid="stKey-bar_final"] > div > div { padding:0px !important; gap:0px !important; }
 [data-testid="stKey-bar_final"] div[data-testid="stHorizontalBlock"] { gap:0px !important; padding:0px !important; margin:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
 [data-testid="stKey-bar_final"] div[data-testid="column"] { padding:0px !important; margin:0px !important; gap:0px !important; }
-[data-testid="stKey-bar_final"] div[data-testid="column"] > div { padding:0px !important; gap:0px !important; }
-[data-testid="stKey-bar_final"] div[data-testid="stVerticalBlock"] { gap:0px !important; padding:0px !important; }
-[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(1) { flex:0 0 40px !important; max-width:40px !important; min-width:40px !important; }
-[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(2) { flex:1 1 auto !important; min-width:0px !important; }
-[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(3) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(1) { flex:1 1 auto !important; min-width:0px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(2) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
 [data-testid="stKey-bar_final"] input { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:16px !important; padding:0px 8px !important; margin:0px !important; }
 [data-testid="stKey-bar_final"] input::placeholder { color:var(--text-color) !important; opacity:0.55; }
-[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(1) button { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:26px !important; font-weight:300 !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
-[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(3) button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
+[data-testid="stKey-bar_final"] button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -98,8 +98,6 @@ def logo_atas():
         st.markdown("<div style='text-align:center; margin-top:30px;'><p style='font-size:28px; font-weight:800; color:#2B7FFF;'>ARZY AI</p></div>", unsafe_allow_html=True)
 
 with st.sidebar:
-    if st.button("✖️ Tutup Sidebar", use_container_width=True):
-        st.rerun()
     try:
         with open("logo.png.jpeg", "rb") as f: b64_logo = base64.b64encode(f.read()).decode()
         st.markdown(f"""<div style="display:flex; align-items:center; gap:6px; margin-bottom:18px;"><div style="width:32px; height:32px; border-radius:50%; overflow:hidden; background:white; flex-shrink:0;"><img src="data:image/jpeg;base64,{b64_logo}" style="width:32px; height:32px; object-fit:cover;"></div><span style="font-size:20px; font-weight:800; color:white; letter-spacing:-0.5px;">ARZY AI</span></div>""", unsafe_allow_html=True)
@@ -276,15 +274,6 @@ for m in st.session_state.chat:
         st.markdown(f'<div class="user-bubble">{m["content"]}</div>', unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="ai-text">{m["content"]}</div>', unsafe_allow_html=True)
-        cc1, cc2, cc3, cc4 = st.columns(4)
-        with cc1:
-            if st.button("📋", key=f"c{m['content'][:12]}{len(m['content'])}"): st.toast("Disalin!")
-        with cc2:
-            if st.button("👍", key=f"l{m['content'][:12]}{len(m['content'])}"): st.toast("Makasih! 😊")
-        with cc3:
-            if st.button("👎", key=f"d{m['content'][:12]}{len(m['content'])}"): st.toast("Oke, aku perbaiki!")
-        with cc4:
-            if st.button("↗️", key=f"s{m['content'][:12]}{len(m['content'])}"): st.toast("Link disalin!")
 
 if st.session_state.img_preview is not None:
     st.image(st.session_state.img_preview, width=150, caption="Gambar siap dikirim!")
@@ -328,32 +317,33 @@ if st.session_state.show_camera:
         st.session_state.show_camera = False; st.rerun()
     if st.button("❌ Tutup Kamera"): st.session_state.show_camera = False; st.rerun()
 
-# ===== BAR SATU KOLOM! TANPA GAP! =====
+# ===== + MISAH DI ATAS! =====
+with st.popover("+"):
+    st.markdown("**Upload**")
+    st.caption("200MB per file •")
+    up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key="plus_gambar")
+    up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx"], key="plus_dok")
+    if st.button("📸 Kamera", use_container_width=True):
+        st.session_state.show_camera = True; st.rerun()
+    with st.popover("🎤 Suara"):
+        audio = st.audio_input("Ngomong di sini!", key="mic_input")
+    if up_gambar is not None:
+        st.session_state.img_b64 = base64.b64encode(up_gambar.getvalue()).decode()
+        st.session_state.img_preview = up_gambar.getvalue(); st.rerun()
+    if up_dok is not None:
+        if up_dok.type == "application/pdf":
+            import PyPDF2
+            pdf = PyPDF2.PdfReader(up_dok); teks = ""
+            for p in pdf.pages[:5]: teks += p.extract_text() or ""
+            st.session_state.file_teks = f"Isi PDF {up_dok.name}:\n{teks[:8000]}"
+        else:
+            teks = up_dok.read().decode("utf-8", errors="ignore")
+            st.session_state.file_teks = f"Isi dokumen {up_dok.name}:\n{teks[:8000]}"
+        st.success(f"{up_dok.name} terbaca! Tinggal ketik pertanyaan!"); st.rerun()
+
+# ===== BAR TEKS + KIRIM NYATU! =====
 with st.container(key="bar_final"):
-    col_plus, col_teks, col_kirim = st.columns([1, 6, 1])
-    with col_plus:
-        with st.popover("+"):
-            st.markdown("**Upload**")
-            st.caption("200MB per file •")
-            up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key="plus_gambar")
-            up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx"], key="plus_dok")
-            if st.button("📸 Kamera", use_container_width=True):
-                st.session_state.show_camera = True; st.rerun()
-            with st.popover("🎤 Suara"):
-                audio = st.audio_input("Ngomong di sini!", key="mic_input")
-            if up_gambar is not None:
-                st.session_state.img_b64 = base64.b64encode(up_gambar.getvalue()).decode()
-                st.session_state.img_preview = up_gambar.getvalue(); st.rerun()
-            if up_dok is not None:
-                if up_dok.type == "application/pdf":
-                    import PyPDF2
-                    pdf = PyPDF2.PdfReader(up_dok); teks = ""
-                    for p in pdf.pages[:5]: teks += p.extract_text() or ""
-                    st.session_state.file_teks = f"Isi PDF {up_dok.name}:\n{teks[:8000]}"
-                else:
-                    teks = up_dok.read().decode("utf-8", errors="ignore")
-                    st.session_state.file_teks = f"Isi dokumen {up_dok.name}:\n{teks[:8000]}"
-                st.success(f"{up_dok.name} terbaca! Tinggal ketik pertanyaan!"); st.rerun()
+    col_teks, col_kirim = st.columns([6, 1])
     with col_teks:
         prompt = st.text_input("", placeholder="Kirim pesan ke ARZY AI...", label_visibility="collapsed", key="input_teks")
     with col_kirim:

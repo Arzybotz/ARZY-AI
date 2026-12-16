@@ -14,28 +14,30 @@ st.markdown("""
 .block-container h1, .block-container h2, .block-container h3, .block-container p, .block-container span, .block-container label { color: var(--text-color) !important; }
 .ai-text { color: var(--text-color) !important; }
 
-/* ===== SIDEBAR ===== */
+/* ===== SIDEBAR + TOMBOL > JANGAN DISEMBUNYIIN LAGI! ===== */
 [data-testid="stSidebar"] { background-color: #000000 !important; }
 [data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1 { color: white !important; }
 [data-testid="stSidebar"] button { background-color: #111111 !important; color: white !important; border:1px solid #333 !important; border-radius:10px !important; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #888 !important; }
-[data-testid="collapsedControl"] { display: flex !important; visibility: visible !important; opacity: 1 !important; }
-[data-testid="stHeader"] { background: transparent !important; visibility: visible !important; }
+/* HEADER HARUS KELIATAN! KALO HEADER DISEMBUNYIIN, TOMBOL > IKUT ILANG! */
+[data-testid="stHeader"] { background: transparent !important; visibility: visible !important; display: block !important; }
+[data-testid="collapsedControl"] { display: flex !important; visibility: visible !important; opacity: 1 !important; position: fixed !important; top: 10px !important; left: 10px !important; z-index: 999999 !important; background: var(--secondary-background-color) !important; color: var(--text-color) !important; border: 1px solid var(--border-color) !important; border-radius: 8px !important; width: 36px !important; height: 36px !important; align-items: center !important; justify-content: center !important; }
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { display: flex !important; visibility: visible !important; opacity: 1 !important; }
 
 h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; word-break:break-word !important; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
 .block-container { padding-top:60px !important; padding-bottom:10px !important; max-width: 800px !important; margin: 0 auto !important; }
 
-/* Sembunyiin tombol Fork / Mahkota Streamlit! */
-[data-testid="stToolbar"], [data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; visibility:hidden !important; }
+/* Cuma sembunyiin tombol Deploy / Fork, JANGAN sembunyiin header / toolbar semua! */
 .stAppDeployButton, div[data-testid="stAppDeployButton"] { display:none !important; }
+[data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; }
 
 /* ===== KOLOM BAWAH: DI TENGAH! ===== */
 [data-testid="stKey-bottom_wrap"] { width:100% !important; max-width: 720px !important; margin: 0 auto !important; box-sizing:border-box !important; padding:0px 10px 12px 10px !important; overflow:visible !important; display:block !important; }
 [data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; width:100% !important; }
 
-/* ===== TOMBOL + NGIKUTIN TEMA! UDAH DIPASANG! ===== */
+/* ===== TOMBOL + NGIKUTIN TEMA! ===== */
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
   background: var(--secondary-background-color) !important;
   border: 1px solid var(--border-color) !important;
@@ -57,13 +59,12 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
   margin-left: 2px !important;
 }
 
-/* ===== KOLOM BAWAH! ===== */
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0px !important; margin: 0px !important; width: 100% !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] > div { display: flex !important; gap: 8px !important; flex-wrap: nowrap !important; align-items: center !important; width: 100% !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"] { padding:0px !important; margin:0px !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; min-width: 0px !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex: 0 0 46px !important; min-width: 46px !important; max-width: 46px !important; overflow: visible !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
+/* ===== KOLOM INPUT + TOMBOL KIRIM! PAKE COLUMNS BIASA, BUKAN DI DALEM FORM! BIAR GAK NGUMPET! ===== */
+[data-testid="stKey-bottom_wrap"] div[data-testid="stHorizontalBlock"] { gap: 8px !important; flex-wrap: nowrap !important; align-items: center !important; width: 100% !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="column"] { padding:0px !important; margin:0px !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; min-width: 0px !important; }
+[data-testid="stKey-bottom_wrap"] div[data-testid="column"]:nth-child(2) { flex: 0 0 48px !important; min-width: 48px !important; max-width: 48px !important; overflow: visible !important; display: block !important; visibility: visible !important; }
+[data-testid="stKey-bottom_wrap"] input {
   background: var(--secondary-background-color) !important;
   border: 1px solid var(--border-color) !important;
   color: var(--text-color) !important;
@@ -75,54 +76,32 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
   width: 100% !important;
 }
 
-/* ===== TOMBOL ➤ NGIKUTIN TEMA! UDAH DIPASANG! ===== */
-div[data-testid="stFormSubmitButton"] > button, [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] button {
-  background: var(--primary-color) !important;
-  background-color: var(--primary-color) !important;
-  color: white !important;
-  border: none !important;
-  border-radius: 50% !important;
-  width: 46px !important;
-  height: 46px !important;
-  min-width: 46px !important;
-  font-size: 20px !important;
-  padding: 0px !important;
-}
-div[data-testid="stFormSubmitButton"] > button p, [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] button p { color: white !important; font-size: 20px !important; }
-
-/* ===== TERANG VS GELAP - BEDA JELAS! ===== */
-/* Mode TERANG: + abu muda, ➤ biru tua */
-[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
-  background: #F0F0F0 !important;
-  border-color: #E0E0E0 !important;
-  color: black !important;
-}
-[data-theme="light"] div[data-testid="stFormSubmitButton"] > button {
+/* ===== TOMBOL KIRIM BIRU! HARUS KELIATAN! TARGET stButton BIASA! ===== */
+[data-testid="stKey-bottom_wrap"] div[data-testid="stButton"] > button, div[data-testid="stKey-kirim_btn"] > button {
   background: #2B7FFF !important;
   background-color: #2B7FFF !important;
   color: white !important;
+  border: none !important;
+  border-radius: 50% !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  font-size: 20px !important;
+  padding: 0px !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
-/* Mode GELAP: + abu gelap, ➤ biru muda biar keliatan! */
-[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
-  background: #262730 !important;
-  border-color: #3A3A3A !important;
-  color: white !important;
-}
-[data-theme="dark"] div[data-testid="stFormSubmitButton"] > button {
-  background: #4D9FFF !important;
-  background-color: #4D9FFF !important;
-  color: white !important;
-}
-[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
-  background: #262730 !important;
-  border-color: #3A3A3A !important;
-  color: white !important;
-}
-[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
-  background: #F0F0F0 !important;
-  border-color: #E0E0E0 !important;
-  color: black !important;
-}
+[data-testid="stKey-bottom_wrap"] div[data-testid="stButton"] > button p { color: white !important; font-size: 20px !important; }
+
+/* TERANG VS GELAP */
+[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #F0F0F0 !important; border-color: #E0E0E0 !important; color: black !important; }
+[data-theme="light"] [data-testid="stKey-bottom_wrap"] input { background: #F0F0F0 !important; border-color: #E0E0E0 !important; color: black !important; }
+[data-theme="light"] div[data-testid="stKey-kirim_btn"] > button { background: #2B7FFF !important; }
+[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #262730 !important; border-color: #3A3A3A !important; color: white !important; }
+[data-theme="dark"] [data-testid="stKey-bottom_wrap"] input { background: #262730 !important; border-color: #3A3A3A !important; color: white !important; }
+[data-theme="dark"] div[data-testid="stKey-kirim_btn"] > button { background: #4D9FFF !important; background-color: #4D9FFF !important; }
 @media (max-width: 768px) {
   .block-container { max-width: 100% !important; }
   [data-testid="stKey-bottom_wrap"] { max-width: 100% !important; padding: 0px 8px 10px 8px !important; }
@@ -326,6 +305,7 @@ for idx, a in enumerate(list(st.session_state.attachments)):
     with c2:
         if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
 
+# ===== BAWAH: UDAH DIBENERIN! TOMBOL > BALIK, TOMBOL BIRU KELUAR DARI FORM! =====
 with st.container(key="bottom_wrap"):
     st.markdown('<p class="disclaimer">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
     with st.popover("+"):
@@ -361,13 +341,14 @@ with st.container(key="bottom_wrap"):
                 except: teks_dok=""
                 st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
             st.session_state.up_nonce += 1; st.rerun()
-    with st.form(key="bar_final", clear_on_submit=True):
-        col_teks,col_kirim=st.columns([6,1])
-        with col_teks:
-            ph="Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
-            prompt=st.text_input("", placeholder=ph, label_visibility="collapsed", key="input_teks")
-        with col_kirim:
-            kirim=st.form_submit_button("➤", use_container_width=True)
+
+    # KOLOM + TOMBOL BIRU: PAKE COLUMNS BIASA, GAK PAKE FORM LAGI BIAR GAK NGUMPET!
+    col_teks,col_kirim=st.columns([6,1])
+    with col_teks:
+        ph="Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
+        prompt=st.text_input("", placeholder=ph, label_visibility="collapsed", key="input_teks")
+    with col_kirim:
+        kirim=st.button("➤", key="kirim_btn", use_container_width=True)
 
 if kirim and (prompt or st.session_state.attachments):
     atts=list(st.session_state.attachments)

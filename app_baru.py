@@ -26,28 +26,74 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { posit
 @media (max-width: 768px) { [data-testid="collapsedControl"] { left:82vw !important; } }
 .block-container { padding-top:60px !important; padding-bottom:10px !important; }
 
-/* ===== SEMBUNYIIN TOMBOL FORK / MAHKOTA STREAMLIT BIAR GAK NUMPUK BAR! ===== */
+/* Sembunyiin tombol Fork / Mahkota Streamlit biar gak numpuk bar! */
 [data-testid="stToolbar"], [data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; visibility:hidden !important; }
 .stAppDeployButton, div[data-testid="stAppDeployButton"] { display:none !important; }
 
-/* ===== KOLOM BAWAH: 1 KOLOM LURUS! KAYAK FOTO KAMU! ===== */
-[data-testid="stKey-bottom_wrap"] { width:100% !important; max-width:100% !important; box-sizing:border-box !important; padding:0px 10px !important; margin:0px !important; overflow:visible !important; }
+/* ===== BAWAH: 1 KOLOM LURUS! PERSIS FOTO KAMU! ===== */
+[data-testid="stKey-bottom_wrap"] { width:100% !important; max-width:100% !important; box-sizing:border-box !important; padding:0px 10px 10px 10px !important; margin:0px !important; overflow:visible !important; }
 [data-testid="stKey-bottom_wrap"] div[data-testid="stHorizontalBlock"] { gap:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
 [data-testid="stKey-bottom_wrap"] div[data-testid="column"] { padding:0px !important; margin:0px !important; }
-/* Disclaimer di atas, rata tengah, kecil! */
 [data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; }
-/* + di atas, kotak kecil, kiri-nya sama kayak bar! */
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background:var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:12px !important; font-size:18px !important; color:var(--text-color) !important; padding:6px 14px !important; margin:0px 0px 8px 0px !important; box-shadow:none !important; width:auto !important; }
-/* Bar di bawah, 1 pil full! */
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px 6px 12px !important; margin:0px !important; width:100% !important; box-sizing:border-box !important; overflow:visible !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="stHorizontalBlock"] { gap:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex:1 1 auto !important; min-width:0px !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex:0 0 42px !important; min-width:42px !important; max-width:42px !important; overflow:visible !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { background:transparent !important; border:none !important; box-shadow:none !important; font-size:16px !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; min-width:38px !important; }
+
+/* ===== TOMBOL + YANG DILINGKARI MERAH! KECIL, ADA PANAH v! ===== */
+[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
+  background: var(--secondary-background-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 10px !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: var(--text-color) !important;
+  padding: 4px 10px !important;
+  margin: 0px 0px 10px 0px !important;
+  width: 58px !important;
+  height: 38px !important;
+  min-width: 58px !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+}
+[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after {
+  content: "v" !important;
+  font-size: 10px !important;
+  opacity: 0.7 !important;
+  margin-left: 2px !important;
+}
+
+/* ===== KOLOM BAWAH YANG DILINGKARI HIJAU! ===== */
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0px !important; margin: 0px !important; width: 100% !important; }
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="stHorizontalBlock"] { gap: 8px !important; flex-wrap: nowrap !important; align-items: center !important; }
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; min-width: 0px !important; }
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex: 0 0 46px !important; min-width: 46px !important; max-width: 46px !important; overflow: visible !important; }
+/* Input-nya jadi pil abu-abu, persis foto! */
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
+  background: var(--secondary-background-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important;
+  font-size: 16px !important;
+  padding: 12px 14px !important;
+  height: 48px !important;
+  box-shadow: none !important;
+}
+/* Tombol kirim biru bulet di kanan luar, persis foto! */
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] button {
+  background: #2B7FFF !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 50% !important;
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  font-size: 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
 @media (max-width: 768px) {
-  [data-testid="stKey-bottom_wrap"] { padding:0px 8px !important; }
-  [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { font-size:15px !important; }
+  [data-testid="stKey-bottom_wrap"] { padding: 0px 8px 10px 8px !important; }
+  [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { font-size: 15px !important; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -250,14 +296,15 @@ for idx, a in enumerate(list(st.session_state.attachments)):
     with c2:
         if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
 
-# ===== BAWAH: 1 KOLOM! DISCLAIMER -> + -> BAR! KAYAK FOTO KAMU! =====
+# ===== BAWAH: 1 KOLOM! PERSIS FOTO! =====
+# DISCLAIMER -> + (BUKA FILE) -> KOLOM INPUT!
 with st.container(key="bottom_wrap"):
     st.markdown('<p class="disclaimer">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
 
-    # + DI ATAS, KOTAK KECIL, KIRI-NYA SAMA KAYAK BAR!
-    with st.popover("+ ▽"):
-        st.markdown("**Upload - File Apapun!**")
-        st.caption("Upload dulu, baru ketik pertanyaan, baru pencet ➤")
+    # ===== YANG DILINGKARI MERAH: + BUAT BUKA FILE! =====
+    with st.popover("+"):
+        st.markdown("**Buka File**")
+        st.caption("Pilih file-nya, nanti muncul di atas bar, baru ketik pertanyaan!")
         up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key=f"plus_gambar_{st.session_state.up_nonce}")
         up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx","pptx"], key=f"plus_dok_{st.session_state.up_nonce}")
         if st.button("📸 Kamera", use_container_width=True): st.session_state.show_camera=True; st.rerun()
@@ -289,7 +336,7 @@ with st.container(key="bottom_wrap"):
                 st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
             st.session_state.up_nonce += 1; st.rerun()
 
-    # BAR DI BAWAHNYA, 1 PIL FULL!
+    # ===== YANG DILINGKARI HIJAU: KOLOM DI BAWAHNYA! =====
     with st.form(key="bar_final", clear_on_submit=True):
         col_teks,col_kirim=st.columns([6,1])
         with col_teks:

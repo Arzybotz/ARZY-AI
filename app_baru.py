@@ -16,49 +16,46 @@ supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 st.markdown("""
 <style>
-/* ===== AREA CHAT NGIKUTIN TEMA LIGHT / DARK / SISTEM! ===== */
 .stApp, .block-container { background-color: var(--background-color) !important; }
 .block-container h1, .block-container h2, .block-container h3, .block-container p, .block-container span, .block-container label { color: var(--text-color) !important; }
 .ai-text { color: var(--text-color) !important; }
-
-/* ===== SIDEBAR! ===== */
 [data-testid="stSidebar"] { background-color: #000000 !important; width: min(280px, 85vw) !important; min-width: 0px !important; border-radius: 0px !important; box-shadow: none !important; }
 [data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: white !important; }
 [data-testid="stSidebar"] button { background-color: #111111 !important; color: white !important; border:1px solid #333 !important; border-radius:10px !important; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #888 !important; }
-
 h1 { font-size: clamp(20px, 6vw, 28px) !important; white-space: normal !important; word-break: keep-all !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
 [data-testid="stHeader"] { background: transparent !important; z-index: 1 !important; }
 [data-testid="stToolbar"] { z-index: 1 !important; }
-
-/* ===== PANAH ===== */
 [data-testid="collapsedControl"] { position:fixed !important; top:12px !important; left:260px !important; right:auto !important; z-index:999999 !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; align-items:center !important; justify-content:center !important; }
 section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { position:absolute !important; top:12px !important; right:12px !important; left:auto !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; }
 [data-testid="collapsedControl"] svg, [data-testid="stSidebarCollapseButton"] svg { color:white !important; width:22px !important; height:22px !important; }
 @media (max-width: 768px) { [data-testid="collapsedControl"] { left:82vw !important; } }
 .block-container { padding-top:60px !important; }
-
-/* ===== PANAH SELALU MUNCUL! GAK PAKE HOVER! ===== */
 [data-testid="collapsedControl"] { opacity: 1 !important; visibility: visible !important; display: flex !important; }
 [data-testid="stSidebarCollapseButton"] { opacity: 1 !important; visibility: visible !important; display: flex !important; }
 section[data-testid="stSidebar"] > div { opacity: 1 !important; visibility: visible !important; }
 [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { opacity: 1 !important; visibility: visible !important; display: flex !important; }
 
+/* ===== WADAH BAWAH SATU! BIAR + & BAR LURUS KAYAK FOTO! ===== */
+[data-testid="stKey-bottom_wrap"] { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; padding: 0px 10px !important; margin: 0px !important; overflow: visible !important; }
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; margin: 8px 0px 0px 0px !important; }
+
 /* ===== BAR FORM NYATU! ENTER BISA KIRIM! ===== */
-[data-testid="stForm"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px !important; margin:0px 10px !important; overflow:hidden !important; }
+[data-testid="stForm"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px 6px 12px !important; overflow: visible !important; }
 [data-testid="stForm"] div[data-testid="stHorizontalBlock"] { gap:0px !important; padding:0px !important; margin:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
 [data-testid="stForm"] div[data-testid="column"] { padding:0px !important; margin:0px !important; gap:0px !important; }
 [data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex:1 1 auto !important; min-width:0px !important; }
-[data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
+[data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; overflow: visible !important; padding-right: 2px !important; }
 [data-testid="stForm"] input { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:16px !important; padding:0px 8px !important; margin:0px !important; }
 [data-testid="stForm"] input::placeholder { color:var(--text-color) !important; opacity:0.55; }
 [data-testid="stForm"] button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
 
-/* ===== FIX KHUSUS HP! BIAR GAK NUMPUK! ===== */
+/* ===== FIX KHUSUS HP! BIAR GAK NUMPUK & GAK KEPOTONG! ===== */
 @media (max-width: 768px) {
-  [data-testid="stForm"] { margin: 0px 8px !important; padding: 5px 5px !important; border-radius: 999px !important; display: flex !important; }
+  [data-testid="stKey-bottom_wrap"] { padding: 0px 10px !important; }
+  [data-testid="stForm"] { margin: 8px 0px 0px 0px !important; padding: 5px 5px 5px 12px !important; border-radius: 999px !important; display: flex !important; }
   [data-testid="stForm"] div[data-testid="stHorizontalBlock"] { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 0px !important; width: 100% !important; align-items: center !important; }
   [data-testid="stForm"] div[data-testid="column"] { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; }
   [data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; width: auto !important; min-width: 0px !important; max-width: none !important; }
@@ -329,37 +326,38 @@ if st.session_state.show_camera:
         st.session_state.show_camera = False; st.rerun()
     if st.button("❌ Tutup Kamera"): st.session_state.show_camera = False; st.rerun()
 
-# ===== + MISAH DI ATAS! =====
-with st.popover("+"):
-    st.markdown("**Upload**")
-    st.caption("200MB per file •")
-    up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key="plus_gambar")
-    up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx"], key="plus_dok")
-    if st.button("📸 Kamera", use_container_width=True):
-        st.session_state.show_camera = True; st.rerun()
-    with st.popover("🎤 Suara"):
-        audio = st.audio_input("Ngomong di sini!", key="mic_input")
-    if up_gambar is not None:
-        st.session_state.img_b64 = base64.b64encode(up_gambar.getvalue()).decode()
-        st.session_state.img_preview = up_gambar.getvalue(); st.rerun()
-    if up_dok is not None:
-        if up_dok.type == "application/pdf":
-            import PyPDF2
-            pdf = PyPDF2.PdfReader(up_dok); teks = ""
-            for p in pdf.pages[:5]: teks += p.extract_text() or ""
-            st.session_state.file_teks = f"Isi PDF {up_dok.name}:\n{teks[:8000]}"
-        else:
-            teks = up_dok.read().decode("utf-8", errors="ignore")
-            st.session_state.file_teks = f"Isi dokumen {up_dok.name}:\n{teks[:8000]}"
-        st.success(f"{up_dok.name} terbaca! Tinggal ketik pertanyaan!"); st.rerun()
+# ===== WADAH BAWAH SATU! BIAR LURUS KAYAK FOTO! =====
+with st.container(key="bottom_wrap"):
+    with st.popover("+"):
+        st.markdown("**Upload**")
+        st.caption("200MB per file •")
+        up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key="plus_gambar")
+        up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx"], key="plus_dok")
+        if st.button("📸 Kamera", use_container_width=True):
+            st.session_state.show_camera = True; st.rerun()
+        with st.popover("🎤 Suara"):
+            audio = st.audio_input("Ngomong di sini!", key="mic_input")
+        if up_gambar is not None:
+            st.session_state.img_b64 = base64.b64encode(up_gambar.getvalue()).decode()
+            st.session_state.img_preview = up_gambar.getvalue(); st.rerun()
+        if up_dok is not None:
+            if up_dok.type == "application/pdf":
+                import PyPDF2
+                pdf = PyPDF2.PdfReader(up_dok); teks = ""
+                for p in pdf.pages[:5]: teks += p.extract_text() or ""
+                st.session_state.file_teks = f"Isi PDF {up_dok.name}:\n{teks[:8000]}"
+            else:
+                teks = up_dok.read().decode("utf-8", errors="ignore")
+                st.session_state.file_teks = f"Isi dokumen {up_dok.name}:\n{teks[:8000]}"
+            st.success(f"{up_dok.name} terbaca! Tinggal ketik pertanyaan!"); st.rerun()
 
-# ===== BAR NYATU + ENTER BISA KIRIM! =====
-with st.form(key="bar_final", clear_on_submit=True):
-    col_teks, col_kirim = st.columns([6, 1])
-    with col_teks:
-        prompt = st.text_input("", placeholder="Kirim pesan ke ARZY AI...", label_visibility="collapsed", key="input_teks")
-    with col_kirim:
-        kirim = st.form_submit_button("➤", use_container_width=True)
+    # ===== BAR NYATU + ENTER BISA KIRIM! =====
+    with st.form(key="bar_final", clear_on_submit=True):
+        col_teks, col_kirim = st.columns([6, 1])
+        with col_teks:
+            prompt = st.text_input("", placeholder="Kirim pesan ke ARZY AI...", label_visibility="collapsed", key="input_teks")
+        with col_kirim:
+            kirim = st.form_submit_button("➤", use_container_width=True)
 
 teks_dari_mic = ""
 if 'audio' in locals() and audio is not None:

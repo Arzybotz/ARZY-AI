@@ -10,12 +10,14 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 # ===== SAKLAR MAINTENANCE! =====
+# True = Maintenance NYALA, False = Maintenance MATI
 MAINTENANCE_MODE = True
 
 if MAINTENANCE_MODE:
+    # LOGO - UDAH DIBENERIN! GAK KEPOTONG LAGI! PAKE CONTAIN, BUKAN COVER!
     try:
         with open("logo.png.jpeg","rb") as f: b64_logo = base64.b64encode(f.read()).decode()
-        logo_html = f'<img src="data:image/jpeg;base64,{b64_logo}" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:2px solid #2B7FFF;box-shadow:0 0 30px #2B7FFF;">'
+        logo_html = f'<img src="data:image/jpeg;base64,{b64_logo}" style="width:180px;max-width:85vw;height:auto;object-fit:contain;display:block;margin:0 auto;">'
     except:
         logo_html = '<div style="font-size:80px;">🤖</div>'
     try:
@@ -30,15 +32,13 @@ if MAINTENANCE_MODE:
     .gear {{ font-size: 50px; display: inline-block; animation: muter 3s linear infinite; }}
     .robot {{ font-size: 70px; display: inline-block; animation: ngambang 2s ease-in-out infinite; }}
     .robot-img {{ animation: ngambang 2s ease-in-out infinite; }}
-    .block-container {{ max-width: 600px !important; margin: 0 auto !important; padding-top: 40px !important; text-align: center !important; }}
+    .block-container {{ max-width: 600px !important; margin: 0 auto !important; padding-top: 70px !important; text-align: center !important; overflow: visible !important; }}
     [data-testid="stSidebar"] {{ display: none !important; }}
     [data-testid="collapsedControl"] {{ display: none !important; }}
     </style>
-    <div style="text-align:center;">
+    <div style="text-align:center;overflow:visible;">
         {logo_html}
-        <p style="font-size:20px;font-weight:800;color:#2B7FFF;margin:10px 0 0 0;">ARZY AI</p>
-        <p style="font-size:12px;opacity:0.6;margin:0;">— ARZY-PROJECT —</p>
-        <div style="margin:25px 0 10px 0;">{robot_html}</div>
+        <div style="margin:20px 0 10px 0;">{robot_html}</div>
         <h1 style="font-size:32px;font-weight:800;margin:5px 0;">ARZY AI Lagi<br><span style="color:#2B7FFF;">Maintenance!</span></h1>
         <p style="font-size:16px;opacity:0.7;line-height:1.6;">Maaf ya! ARZY AI lagi dibenerin dulu<br>biar makin ngebut! Coba balik lagi<br>sebentar ya!</p>
         <p style="font-size:13px;opacity:0.5;margin-top:20px;">- Tim ARZY-PROJECT -</p>
@@ -87,24 +87,37 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
   box-shadow: none !important;
 }
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "v" !important; font-size: 10px !important; opacity: 0.7 !important; margin-left: 2px !important; }
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0px !important; margin: 0px !important; width: 100% !important; }
 
-/* ===== TOMBOL BIRU DIKUNCI NYATU DI DALEM PIL! GAK BOLEH JATOH KE BAWAH! ===== */
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] { background: var(--secondary-background-color) !important; border: 1px solid var(--border-color) !important; border-radius: 14px !important; padding: 6px 6px 6px 12px !important; width: 100% !important; box-sizing: border-box !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] > div { width: 100% !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="stHorizontalBlock"] { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 0px !important; width: 100% !important; align-items: center !important; background: transparent !important; border: none !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="column"] { flex-shrink: 1 !important; min-width: 0px !important; width: auto !important; padding:0px !important; margin:0px !important; background: transparent !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; min-width: 0px !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="column"]:nth-child(2) { flex: 0 0 36px !important; min-width: 36px !important; max-width: 36px !important; width: 36px !important; overflow: visible !important; }
-[data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] input {
+/* ===== FIX TOMBOL BIRU! GAK PAKE COLUMNS LAGI! TOMBOL NEMPEL PAKE ABSOLUTE! ===== */
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] {
+  position: relative !important;
+  background: var(--secondary-background-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 14px !important;
+  padding: 6px 6px 6px 12px !important;
+  margin: 0px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
   background: transparent !important;
   border: none !important;
   color: var(--text-color) !important;
   font-size: 16px !important;
-  padding: 8px 4px !important;
-  height: 36px !important;
+  padding: 8px 46px 8px 4px !important;
+  height: 38px !important;
   box-shadow: none !important;
   width: 100% !important;
+}
+[data-testid="stKey-bottom_wrap"] div[data-testid="stFormSubmitButton"] {
+  position: absolute !important;
+  right: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 10 !important;
+  margin: 0px !important;
+  width: 34px !important;
+  height: 34px !important;
 }
 div[data-testid="stFormSubmitButton"] > button {
   background: #2B7FFF !important;
@@ -126,17 +139,16 @@ div[data-testid="stFormSubmitButton"] > button {
 }
 div[data-testid="stFormSubmitButton"] > button p { color: white !important; font-size: 16px !important; }
 [data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #F0F0F0 !important; border-color: #E0E0E0 !important; color: black !important; }
-[data-theme="light"] [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] { background: #F0F0F0 !important; border-color: #E0E0E0 !important; }
-[data-theme="light"] [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] input { color: black !important; }
+[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: #F0F0F0 !important; border-color: #E0E0E0 !important; }
+[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { color: black !important; }
 [data-theme="light"] div[data-testid="stFormSubmitButton"] > button { background: #2B7FFF !important; background-color: #2B7FFF !important; }
 [data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #262730 !important; border-color: #3A3A3A !important; color: white !important; }
-[data-theme="dark"] [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] { background: #262730 !important; border-color: #3A3A3A !important; }
-[data-theme="dark"] [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] input { color: white !important; }
+[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: #262730 !important; border-color: #3A3A3A !important; }
+[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { color: white !important; }
 [data-theme="dark"] div[data-testid="stFormSubmitButton"] > button { background: #4D9FFF !important; background-color: #4D9FFF !important; }
 @media (max-width: 768px) {
   .block-container { max-width: 100% !important; }
   [data-testid="stKey-bottom_wrap"] { max-width: 100% !important; padding: 0px 8px 10px 8px !important; }
-  [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="stHorizontalBlock"] { flex-direction: row !important; flex-wrap: nowrap !important; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -162,7 +174,7 @@ def simpan_ke_history():
 def logo_atas():
     try:
         with open("logo.png.jpeg","rb") as f: b64=base64.b64encode(f.read()).decode()
-        st.markdown(f"""<div style="text-align:center;margin-top:30px;margin-bottom:20px;"><img src="data:image/jpeg;base64,{b64}" style="width:90px;height:90px;object-fit:contain;"><p style="font-size:28px;font-weight:800;color:#2B7FFF;margin:0;">ARZY AI</p></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div style="text-align:center;margin-top:30px;margin-bottom:20px;"><img src="data:image/jpeg;base64,{b64}" style="width:90px;height:auto;object-fit:contain;"><p style="font-size:28px;font-weight:800;color:#2B7FFF;margin:0;">ARZY AI</p></div>""", unsafe_allow_html=True)
     except: st.markdown("<div style='text-align:center;margin-top:30px;'><p style='font-size:28px;font-weight:800;color:#2B7FFF;'>ARZY AI</p></div>", unsafe_allow_html=True)
 
 with st.sidebar:
@@ -373,14 +385,11 @@ with st.container(key="bottom_wrap"):
                 st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
             st.session_state.up_nonce += 1; st.rerun()
 
+    # ===== INI YANG BARU! GAK PAKE COLUMNS + GAK PAKE bar_pill LAGI! =====
     with st.form(key="bar_final", clear_on_submit=True):
-        with st.container(key="bar_pill"):
-            col_teks,col_kirim=st.columns([6,1])
-            with col_teks:
-                ph="Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
-                prompt=st.text_input("", placeholder=ph, label_visibility="collapsed", key="input_teks")
-            with col_kirim:
-                kirim=st.form_submit_button("➤", use_container_width=True)
+        ph="Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
+        prompt=st.text_input("", placeholder=ph, label_visibility="collapsed", key="input_teks")
+        kirim=st.form_submit_button("➤")
 
 if kirim and (prompt or st.session_state.attachments):
     atts=list(st.session_state.attachments)

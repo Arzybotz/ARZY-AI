@@ -396,4 +396,4 @@ if kirim and (prompt or st.session_state.img_b64 or st.session_state.file_teks):
     st.session_state.chat.append({"role": "assistant", "content": jawaban})
     st.session_state.chat_count += 1; st.session_state.file_teks = ""
     simpan_ke_history()
-    st.rerun()+
+    st.rerun()

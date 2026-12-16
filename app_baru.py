@@ -10,7 +10,7 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 # ===== SAKLAR MAINTENANCE! =====
-MAINTENANCE_MODE = False
+MAINTENANCE_MODE = True
 
 if MAINTENANCE_MODE:
     try:

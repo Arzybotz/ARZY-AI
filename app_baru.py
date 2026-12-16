@@ -1,3 +1,6 @@
+//ARZY-AI//
+//BY.ARZY-PROJECT//
+//ARZY_ANGKASA//
 import os
 import streamlit as st
 import requests
@@ -11,70 +14,47 @@ GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
-# ===== TOMBOL ☰ - KUNCI DI 1 TITIK! =====
-st.html("""
-<div style="position:fixed; top:12px; left:260px; z-index:9999999;">
-  <button onclick="bukaSidebarArzy()" style="width:38px; height:38px; border-radius:50%; background:#2F2F2F; color:white; border:1px solid #555; font-size:20px; cursor:pointer;">☰</button>
-</div>
-<script>
-function bukaSidebarArzy(){
-  let btn = document.querySelector('[data-testid="collapsedControl"]');
-  if(!btn) btn = document.querySelector('[data-testid="stSidebarCollapseButton"]');
-  if(btn) btn.click();
-}
-</script>
-""")
-
 st.markdown("""
 <style>
-/* ===== 1. TEMA NGIKUTIN LIGHT / DARK / SISTEM! GAK DIPAKSA HITAM LAGI! ===== */
+/* ===== AREA CHAT NGIKUTIN TEMA LIGHT / DARK / SISTEM! ===== */
 .stApp, .block-container { background-color: var(--background-color) !important; }
-h1,h2,h3,p,span,label { color: var(--text-color) !important; }
+.block-container h1, .block-container h2, .block-container h3, .block-container p, .block-container span, .block-container label { color: var(--text-color) !important; }
 .ai-text { color: var(--text-color) !important; }
-[data-testid="stSidebar"] { background-color: var(--background-color) !important; width: min(280px, 85vw) !important; }
-[data-testid="stSidebar"] button { background-color: var(--secondary-background-color) !important; color: var(--text-color) !important; border:1px solid var(--border-color) !important; border-radius:10px !important; }
 
-/* ===== 2. PANAH KUNCI DI 1 TITIK! GAK PINDAH-PINDAH! ===== */
-[data-testid="collapsedControl"], [data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"] {
-    display:flex !important; visibility:visible !important; opacity:1 !important;
-    position:fixed !important; top:12px !important; left:260px !important; right:auto !important; transform:none !important;
-    z-index:999999 !important; background:#2F2F2F !important; color:white !important;
-    border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important;
-    align-items:center !important; justify-content:center !important;
-}
-@media (max-width: 768px) {
-  [data-testid="collapsedControl"], [data-testid="stSidebarCollapseButton"] { left:82vw !important; }
-}
-.block-container { padding-top:60px !important; }
+/* ===== SIDEBAR TETEP HITAM! ===== */
+[data-testid="stSidebar"] { background-color: #000000 !important; width: min(280px, 85vw) !important; min-width: 0px !important; border-radius: 0px !important; box-shadow: none !important; }
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: white !important; }
+[data-testid="stSidebar"] button { background-color: #111111 !important; color: white !important; border:1px solid #333 !important; border-radius:10px !important; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #888 !important; }
+
+h1 { font-size: clamp(20px, 6vw, 28px) !important; white-space: normal !important; word-break: keep-all !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
+[data-testid="stHeader"] { background: transparent !important; z-index: 1 !important; }
+[data-testid="stToolbar"] { z-index: 1 !important; }
 
-/* ===== 3. KOLOM KIRIM BARU KAYAK CHATGPT! 1 PILL! ===== */
-[data-testid="stKey-bar_final"] {
-  background: var(--secondary-background-color) !important;
-  border:1px solid var(--border-color) !important;
-  border-radius:999px !important; padding:6px 8px 6px 6px !important; margin:0px 10px !important;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08) !important;
-}
-[data-testid="stKey-bar_final"] > div > div > div[data-testid="stHorizontalBlock"] {
-  flex-direction:row !important; flex-wrap:nowrap !important; display:flex !important; gap:6px !important; align-items:center !important;
-}
-/* + di kiri, input tengah, kirim di kanan */
-[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(1) { flex:0 0 40px !important; max-width:40px !important; min-width:40px !important; }
-[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(2) { flex:1 1 auto !important; min-width:0px !important; }
-[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(3) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
-[data-testid="stKey-bar_final"] input { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:16px !important; }
+/* ===== PANAH CUMA 1! GAK DOBEL! ===== */
+[data-testid="collapsedControl"] { position:fixed !important; top:12px !important; left:260px !important; right:auto !important; z-index:999999 !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; align-items:center !important; justify-content:center !important; }
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { position:absolute !important; top:12px !important; right:12px !important; left:auto !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; }
+[data-testid="collapsedControl"] svg, [data-testid="stSidebarCollapseButton"] svg { color:white !important; width:22px !important; height:22px !important; }
+@media (max-width: 768px) { [data-testid="collapsedControl"] { left:82vw !important; } }
+.block-container { padding-top:60px !important; }
+
+/* ===== BAR SATU KOLOM! GAK MISAH-MISAH! ===== */
+[data-testid="stKey-bar_final"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px !important; margin:0px 10px !important; overflow:hidden !important; }
+[data-testid="stKey-bar_final"] > div { padding:0px !important; gap:0px !important; }
+[data-testid="stKey-bar_final"] > div > div { padding:0px !important; gap:0px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="stHorizontalBlock"] { gap:0px !important; padding:0px !important; margin:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
+[data-testid="stKey-bar_final"] div[data-testid="column"] { padding:0px !important; margin:0px !important; gap:0px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="column"] > div { padding:0px !important; gap:0px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="stVerticalBlock"] { gap:0px !important; padding:0px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(1) { flex:0 0 40px !important; max-width:40px !important; min-width:40px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(2) { flex:1 1 auto !important; min-width:0px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(3) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
+[data-testid="stKey-bar_final"] input { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:16px !important; padding:0px 8px !important; margin:0px !important; }
 [data-testid="stKey-bar_final"] input::placeholder { color:var(--text-color) !important; opacity:0.55; }
-/* Tombol + : abu, bulet */
-[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(1) button {
-  background:transparent !important; color:var(--text-color) !important; border:none !important;
-  font-size:26px !important; font-weight:300 !important; width:38px !important; height:38px !important; border-radius:50% !important;
-}
-/* Tombol kirim : BIRU kayak di gambar! */
-[data-testid="stKey-bar_final"] [data-testid="column"]:nth-child(3) button {
-  background:#2B7FFF !important; color:white !important; border:none !important;
-  border-radius:50% !important; width:40px !important; height:40px !important; font-size:18px !important;
-}
+[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(1) button { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:26px !important; font-weight:300 !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
+[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(3) button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -82,9 +62,11 @@ if "chat_count" not in st.session_state: st.session_state.chat_count = 0
 if "show_register" not in st.session_state: st.session_state.show_register = False
 if "show_login" not in st.session_state: st.session_state.show_login = False
 if "show_lupa" not in st.session_state: st.session_state.show_lupa = False
+if "profile_pic" not in st.session_state: st.session_state.profile_pic = None
 if "is_guest" not in st.session_state: st.session_state.is_guest = True
 if "user" not in st.session_state: st.session_state.user = "Tamu"; st.session_state.email = ""
 if "otp_kode" not in st.session_state: st.session_state.otp_kode = ""
+if "messages" not in st.session_state: st.session_state.messages = []
 if "chat" not in st.session_state: st.session_state.chat = []
 if "history" not in st.session_state: st.session_state.history = []
 if "active" not in st.session_state: st.session_state.active = -1
@@ -120,13 +102,13 @@ with st.sidebar:
         st.rerun()
     try:
         with open("logo.png.jpeg", "rb") as f: b64_logo = base64.b64encode(f.read()).decode()
-        st.markdown(f"""<div style="display:flex; align-items:center; gap:6px; margin-bottom:18px;"><div style="width:32px; height:32px; border-radius:50%; overflow:hidden; background:white; flex-shrink:0;"><img src="data:image/jpeg;base64,{b64_logo}" style="width:32px; height:32px; object-fit:cover;"></div><span style="font-size:20px; font-weight:800;">ARZY AI</span></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div style="display:flex; align-items:center; gap:6px; margin-bottom:18px;"><div style="width:32px; height:32px; border-radius:50%; overflow:hidden; background:white; flex-shrink:0;"><img src="data:image/jpeg;base64,{b64_logo}" style="width:32px; height:32px; object-fit:cover;"></div><span style="font-size:20px; font-weight:800; color:white; letter-spacing:-0.5px;">ARZY AI</span></div>""", unsafe_allow_html=True)
     except:
         st.markdown("<div style='display:flex; align-items:center; gap:6px; margin-bottom:18px;'><span style='font-size:20px; font-weight:800;'>✨ ARZY AI</span></div>", unsafe_allow_html=True)
     if st.button("✏️  Obrolan baru", use_container_width=True):
         st.session_state.show_login = False; st.session_state.show_register = False; st.session_state.show_lupa = False
         simpan_ke_history()
-        st.session_state.chat = []; st.session_state.active = -1
+        st.session_state.chat = []; st.session_state.messages = []; st.session_state.active = -1
         st.session_state.file_teks = ""; st.session_state.img_b64 = ""; st.session_state.img_preview = None; st.session_state.show_pustaka = False; st.rerun()
     if st.button("🖼️  Gambar", use_container_width=True):
         st.session_state.open_gambar = not st.session_state.open_gambar; st.rerun()
@@ -151,10 +133,10 @@ with st.sidebar:
             st.session_state.show_login = True; st.session_state.show_register = False; st.session_state.show_lupa = False; st.rerun()
         if st.button("🚪 Logout", use_container_width=True):
             st.session_state.user = "Tamu"; st.session_state.email = ""; st.session_state.is_guest = True
-            st.session_state.chat_count = 0; st.session_state.chat = []; st.rerun()
+            st.session_state.profile_pic = None; st.session_state.chat_count = 0; st.session_state.chat = []; st.rerun()
         if st.button("🔑 Lupa Sandi • Reset via OTP", use_container_width=True):
             st.session_state.show_lupa = True; st.session_state.show_login = False; st.session_state.show_register = False; st.rerun()
-    st.markdown("<p style='opacity:0.6; font-size:14px; margin-top:20px;'>Terbaru</p>", unsafe_allow_html=True)
+    st.markdown("<p style='color:#888; font-size:14px; margin-top:20px;'>Terbaru</p>", unsafe_allow_html=True)
     if not st.session_state.history:
         st.caption("Belum ada riwayat")
     else:
@@ -188,6 +170,7 @@ if st.session_state.show_lupa:
             st.success(f"Kode OTP terkirim ke {kontak} ! (Contoh: {st.session_state.otp_kode})")
         otp_input = st.text_input("Masukkan Kode OTP", placeholder="6 digit")
         new_pass = st.text_input("Password Baru", type="password", placeholder="Minimal 8 huruf")
+        st.caption("Password minimal 8 huruf")
         if st.button("Reset Password", use_container_width=True, type="primary"):
             if len(new_pass) < 8: st.error("Password baru minimal 8 huruf!")
             elif otp_input == st.session_state.otp_kode and otp_input != "":
@@ -217,7 +200,8 @@ if st.session_state.show_login:
                 try: supabase.table("login_logs").insert({"username": username}).execute()
                 except: pass
                 st.rerun()
-            else: st.error("Username / Password salah!")
+            else: st.error("Username / Password salah! Cek RLS di Supabase udah mati belum!")
+        st.markdown("<p style='text-align:center; font-size:12px; color:grey;'>Akun coba-coba: arzy / arzy123</p>", unsafe_allow_html=True)
         if st.button("Belum punya akun? Daftar"): st.session_state.show_register = True; st.session_state.show_login = False; st.rerun()
         if st.button("Lupa Sandi?"): st.session_state.show_lupa = True; st.session_state.show_login = False; st.rerun()
         if st.button("Lanjut sebagai Tamu"): st.session_state.show_login = False; st.session_state.is_guest = True; st.session_state.user = "Tamu"; st.rerun()
@@ -236,7 +220,7 @@ if st.session_state.show_register:
         st.caption("Username minimal 5 huruf • Password minimal 8 huruf")
         if st.button("Daftar Sekarang", use_container_width=True, type="primary"):
             if not new_user or not new_pass: st.error("Isi dulu username + passwordnya!")
-            elif len(new_user) < 5: st.error("Username minimal 5 huruf!")
+            elif len(new_user) < 5: st.error("Username minimal 5 huruf! Contoh: arzy123, budi123")
             elif len(new_pass) < 8: st.error("Password minimal 8 huruf!")
             elif " " in new_user: st.error("Username gak boleh ada spasi!")
             else:
@@ -314,6 +298,24 @@ if st.session_state.open_gambar:
         st.session_state.img_b64 = base64.b64encode(g.getvalue()).decode()
         st.session_state.img_preview = g.getvalue()
         st.session_state.open_gambar = False; st.rerun()
+    st.markdown("**Riwayat gambar yang pernah kamu kirim:**")
+    semua_gambar = []
+    for m in st.session_state.chat:
+        if "img" in m and m["img"]: semua_gambar.append(m["img"])
+    for h in st.session_state.history:
+        for m in h["chat"]:
+            if "img" in m and m["img"]: semua_gambar.append(m["img"])
+    if not semua_gambar:
+        st.caption("Belum ada gambar. Upload dulu di atas!")
+    else:
+        cols = st.columns(3)
+        for idx, img_b64 in enumerate(semua_gambar):
+            with cols[idx % 3]:
+                st.markdown(f'<img src="data:image/jpeg;base64,{img_b64}" style="width:100%; border-radius:12px; margin-bottom:8px;">', unsafe_allow_html=True)
+                if st.button("Pakai lagi", key=f"pakai_{idx}"):
+                    st.session_state.img_b64 = img_b64
+                    st.session_state.img_preview = base64.b64decode(img_b64)
+                    st.session_state.open_gambar = False; st.rerun()
 
 st.write("")
 st.markdown('<p style="text-align:center; font-size:12px; opacity:0.6;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
@@ -326,9 +328,9 @@ if st.session_state.show_camera:
         st.session_state.show_camera = False; st.rerun()
     if st.button("❌ Tutup Kamera"): st.session_state.show_camera = False; st.rerun()
 
-# ===== BAR BARU - 1 PILL! + di kiri, input tengah, kirim biru di kanan! =====
+# ===== BAR SATU KOLOM! TANPA GAP! =====
 with st.container(key="bar_final"):
-    col_plus, col_teks, col_kirim = st.columns([1, 6, 1], gap="small")
+    col_plus, col_teks, col_kirim = st.columns([1, 6, 1])
     with col_plus:
         with st.popover("+"):
             st.markdown("**Upload**")
@@ -357,7 +359,6 @@ with st.container(key="bar_final"):
     with col_kirim:
         kirim = st.button("➤", key="btn_final", use_container_width=True)
 
-# Audio dari popover + !
 teks_dari_mic = ""
 if 'audio' in locals() and audio is not None:
     audio_id = f"{len(audio.getvalue())}-{hash(audio.getvalue()[:2000])}"
@@ -395,4 +396,4 @@ if kirim and (prompt or st.session_state.img_b64 or st.session_state.file_teks):
     st.session_state.chat.append({"role": "assistant", "content": jawaban})
     st.session_state.chat_count += 1; st.session_state.file_teks = ""
     simpan_ke_history()
-    st.rerun()
+    st.rerun()+

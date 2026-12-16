@@ -1,6 +1,6 @@
-//ARZY-AI//
-//BY.ARZY-PROJECT//
-//ARZY_ANGKASA//
+# ===== ARZY-AI =====
+# BY. ARZY-PROJECT
+# ARZY_ANGKASA
 import os
 import streamlit as st
 import requests
@@ -21,7 +21,7 @@ st.markdown("""
 .block-container h1, .block-container h2, .block-container h3, .block-container p, .block-container span, .block-container label { color: var(--text-color) !important; }
 .ai-text { color: var(--text-color) !important; }
 
-/* ===== SIDEBAR TETEP HITAM! ===== */
+/* ===== SIDEBAR! ===== */
 [data-testid="stSidebar"] { background-color: #000000 !important; width: min(280px, 85vw) !important; min-width: 0px !important; border-radius: 0px !important; box-shadow: none !important; }
 [data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: white !important; }
 [data-testid="stSidebar"] button { background-color: #111111 !important; color: white !important; border:1px solid #333 !important; border-radius:10px !important; }
@@ -33,7 +33,7 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; white-space: normal !importan
 [data-testid="stHeader"] { background: transparent !important; z-index: 1 !important; }
 [data-testid="stToolbar"] { z-index: 1 !important; }
 
-/* ===== PANAH CUMA 1! GAK DOBEL! ===== */
+/* ===== PANAH ===== */
 [data-testid="collapsedControl"] { position:fixed !important; top:12px !important; left:260px !important; right:auto !important; z-index:999999 !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; align-items:center !important; justify-content:center !important; }
 section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { position:absolute !important; top:12px !important; right:12px !important; left:auto !important; background:#2F2F2F !important; color:white !important; border:1px solid #555 !important; border-radius:50% !important; width:38px !important; height:38px !important; }
 [data-testid="collapsedControl"] svg, [data-testid="stSidebarCollapseButton"] svg { color:white !important; width:22px !important; height:22px !important; }

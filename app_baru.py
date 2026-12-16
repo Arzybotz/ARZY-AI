@@ -14,12 +14,17 @@ supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 MAINTENANCE_MODE = True
 
 if MAINTENANCE_MODE:
-    # LOGO - UDAH DIBENERIN! GAK KEPOTONG LAGI! PAKE CONTAIN, BUKAN COVER!
-    try:
-        with open("logo.png.jpeg","rb") as f: b64_logo = base64.b64encode(f.read()).decode()
-        logo_html = f'<img src="data:image/jpeg;base64,{b64_logo}" style="width:180px;max-width:85vw;height:auto;object-fit:contain;display:block;margin:0 auto;">'
-    except:
-        logo_html = '<div style="font-size:80px;">🤖</div>'
+    # ===== LOGO LINGKARAN + EFEK BIRU + GAK KEPOTONG + NGIKUTIN TEMA! =====
+    # Coba logo baru dulu, kalo gak ada pake logo lama!
+    logo_html = '<div style="font-size:80px;">🤖</div>'
+    for _logo_file in ["logo_baru.png", "logo.png.jpeg", "logo.png"]:
+        try:
+            with open(_logo_file,"rb") as f: b64_logo = base64.b64encode(f.read()).decode()
+            # PENTING: Pake contain + height:auto! JANGAN pake cover + 110x110 lagi biar gak kepotong!
+            logo_html = f'<img src="data:image/png;base64,{b64_logo}" style="width:180px;max-width:85vw;height:auto;object-fit:contain;display:block;margin:0 auto;">'
+            break
+        except:
+            continue
     try:
         with open("robot.png","rb") as f: b64_robot = base64.b64encode(f.read()).decode()
         robot_html = f'<img src="data:image/png;base64,{b64_robot}" style="width:200px;height:200px;object-fit:contain;" class="robot-img">'
@@ -32,16 +37,21 @@ if MAINTENANCE_MODE:
     .gear {{ font-size: 50px; display: inline-block; animation: muter 3s linear infinite; }}
     .robot {{ font-size: 70px; display: inline-block; animation: ngambang 2s ease-in-out infinite; }}
     .robot-img {{ animation: ngambang 2s ease-in-out infinite; }}
-    .block-container {{ max-width: 600px !important; margin: 0 auto !important; padding-top: 70px !important; text-align: center !important; overflow: visible !important; }}
+    .block-container {{ max-width: 600px !important; margin: 0 auto !important; padding-top: 70px !important; text-align: center !important; overflow: visible !important; background: var(--background-color) !important; color: var(--text-color) !important; }}
+    .maint-judul {{ font-size:32px;font-weight:800;margin:5px 0;color: var(--text-color) !important; }}
+    .maint-teks {{ font-size:16px;opacity:0.7;line-height:1.6;color: var(--text-color) !important; }}
+    .maint-kecil {{ font-size:13px;opacity:0.5;margin-top:20px;color: var(--text-color) !important; }}
+    [data-theme="light"] .robot-img {{ filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15)) !important; }}
+    [data-theme="dark"] .robot-img {{ filter: drop-shadow(0 0 20px rgba(43,127,255,0.5)) !important; }}
     [data-testid="stSidebar"] {{ display: none !important; }}
     [data-testid="collapsedControl"] {{ display: none !important; }}
     </style>
     <div style="text-align:center;overflow:visible;">
         {logo_html}
         <div style="margin:20px 0 10px 0;">{robot_html}</div>
-        <h1 style="font-size:32px;font-weight:800;margin:5px 0;">ARZY AI Lagi<br><span style="color:#2B7FFF;">Maintenance!</span></h1>
-        <p style="font-size:16px;opacity:0.7;line-height:1.6;">Maaf ya! ARZY AI lagi dibenerin dulu<br>biar makin ngebut! Coba balik lagi<br>sebentar ya!</p>
-        <p style="font-size:13px;opacity:0.5;margin-top:20px;">- Tim ARZY-PROJECT -</p>
+        <h1 class="maint-judul">ARZY AI Lagi<br><span style="color:#2B7FFF;">Maintenance!</span></h1>
+        <p class="maint-teks">Maaf ya! ARZY AI lagi dibenerin dulu<br>biar makin ngebut! Coba balik lagi<br>sebentar ya!</p>
+        <p class="maint-kecil">- Tim ARZY-PROJECT -</p>
     </div>
     """, unsafe_allow_html=True)
     if st.button("🔄 Cek Lagi", use_container_width=True):
@@ -88,36 +98,41 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 }
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "v" !important; font-size: 10px !important; opacity: 0.7 !important; margin-left: 2px !important; }
 
-/* ===== FIX TOMBOL BIRU! GAK PAKE COLUMNS LAGI! TOMBOL NEMPEL PAKE ABSOLUTE! ===== */
+/* ===== TOMBOL BIRU DI KANAN DALEM PIL! DI LINGKARAN MERAH! GAK PAKE COLUMNS! ===== */
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] {
-  position: relative !important;
   background: var(--secondary-background-color) !important;
   border: 1px solid var(--border-color) !important;
   border-radius: 14px !important;
-  padding: 6px 6px 6px 12px !important;
+  padding: 8px 8px 8px 12px !important;
   margin: 0px !important;
   width: 100% !important;
   box-sizing: border-box !important;
+}
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] > div {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="stTextInput"] {
+  flex: 1 1 auto !important;
+  min-width: 0px !important;
 }
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
   background: transparent !important;
   border: none !important;
   color: var(--text-color) !important;
   font-size: 16px !important;
-  padding: 8px 46px 8px 4px !important;
+  padding: 8px 4px !important;
   height: 38px !important;
   box-shadow: none !important;
   width: 100% !important;
 }
 [data-testid="stKey-bottom_wrap"] div[data-testid="stFormSubmitButton"] {
-  position: absolute !important;
-  right: 8px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  z-index: 10 !important;
+  flex: 0 0 34px !important;
+  min-width: 34px !important;
   margin: 0px !important;
-  width: 34px !important;
-  height: 34px !important;
 }
 div[data-testid="stFormSubmitButton"] > button {
   background: #2B7FFF !important;
@@ -385,7 +400,7 @@ with st.container(key="bottom_wrap"):
                 st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
             st.session_state.up_nonce += 1; st.rerun()
 
-    # ===== INI YANG BARU! GAK PAKE COLUMNS + GAK PAKE bar_pill LAGI! =====
+    # ===== INI YANG BARU! GAK PAKE COLUMNS + GAK PAKE bar_pill! TOMBOL DI KANAN! =====
     with st.form(key="bar_final", clear_on_submit=True):
         ph="Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
         prompt=st.text_input("", placeholder=ph, label_visibility="collapsed", key="input_teks")

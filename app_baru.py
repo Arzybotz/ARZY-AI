@@ -1,6 +1,7 @@
 # ===== ARZY-AI =====
 # BY. ARZY-PROJECT
 # ARZY_ANGKASA
+# AUTHOR @MHMD.PUTRA19
 import os, streamlit as st, requests, base64, random
 from supabase import create_client
 st.set_page_config(page_title="ARZY AI", page_icon="logo.png.jpeg", layout="wide", initial_sidebar_state="expanded")
@@ -13,8 +14,6 @@ st.markdown("""
 .stApp, .block-container { background-color: var(--background-color) !important; }
 .block-container h1, .block-container h2, .block-container h3, .block-container p, .block-container span, .block-container label { color: var(--text-color) !important; }
 .ai-text { color: var(--text-color) !important; }
-
-/* ===== SIDEBAR TETEP HITAM + TOMBOL > KELIATAN! ===== */
 [data-testid="stSidebar"] { background-color: #000000 !important; }
 [data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1 { color: white !important; }
 [data-testid="stSidebar"] button { background-color: #111111 !important; color: white !important; border:1px solid #333 !important; border-radius:10px !important; }
@@ -22,25 +21,18 @@ st.markdown("""
 [data-testid="stHeader"] { background: transparent !important; visibility: visible !important; display: block !important; }
 [data-testid="collapsedControl"] { display: flex !important; visibility: visible !important; opacity: 1 !important; position: fixed !important; top: 10px !important; left: 10px !important; z-index: 999999 !important; background: var(--secondary-background-color) !important; color: var(--text-color) !important; border: 1px solid var(--border-color) !important; border-radius: 8px !important; width: 36px !important; height: 36px !important; align-items: center !important; justify-content: center !important; }
 section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { display: flex !important; visibility: visible !important; opacity: 1 !important; }
-
-/* ===== 1. RIWAYAT: SAMPAH NEMPEL! ===== */
 [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] { gap: 4px !important; flex-wrap: nowrap !important; align-items: center !important; }
 [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; min-width: 0px !important; }
 [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(2) { flex: 0 0 36px !important; min-width: 36px !important; max-width: 36px !important; }
 [data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(2) button { width: 36px !important; min-width: 36px !important; padding: 0px !important; }
-
 h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; word-break:break-word !important; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
 .block-container { padding-top:60px !important; padding-bottom:10px !important; max-width: 800px !important; margin: 0 auto !important; }
 .stAppDeployButton, div[data-testid="stAppDeployButton"] { display:none !important; }
 [data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; }
-
-/* ===== KOLOM BAWAH: DI TENGAH! ===== */
 [data-testid="stKey-bottom_wrap"] { width:100% !important; max-width: 720px !important; margin: 0 auto !important; box-sizing:border-box !important; padding:0px 10px 12px 10px !important; overflow:visible !important; display:block !important; }
 [data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; width:100% !important; }
-
-/* ===== TOMBOL + NGIKUTIN TEMA! ===== */
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
   background: var(--secondary-background-color) !important;
   border: 1px solid var(--border-color) !important;
@@ -56,8 +48,6 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
   box-shadow: none !important;
 }
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "v" !important; font-size: 10px !important; opacity: 0.7 !important; margin-left: 2px !important; }
-
-/* ===== 2. KOLOM KIRIM: 1 PIL! TOMBOL BIRU DI DALEM! ===== */
 [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0px !important; margin: 0px !important; width: 100% !important; }
 [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] { background: var(--secondary-background-color) !important; border: 1px solid var(--border-color) !important; border-radius: 14px !important; padding: 6px 6px 6px 12px !important; width: 100% !important; box-sizing: border-box !important; }
 [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] div[data-testid="stHorizontalBlock"] { gap: 0px !important; flex-wrap: nowrap !important; align-items: center !important; width: 100% !important; background: transparent !important; border: none !important; }
@@ -74,7 +64,6 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
   box-shadow: none !important;
   width: 100% !important;
 }
-/* Tombol kirim bulet biru kayak ChatGPT, di dalem pil! */
 div[data-testid="stFormSubmitButton"] > button {
   background: #2B7FFF !important;
   background-color: #2B7FFF !important;
@@ -94,8 +83,6 @@ div[data-testid="stFormSubmitButton"] > button {
   justify-content: center !important;
 }
 div[data-testid="stFormSubmitButton"] > button p { color: white !important; font-size: 16px !important; }
-
-/* TERANG VS GELAP */
 [data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #F0F0F0 !important; border-color: #E0E0E0 !important; color: black !important; }
 [data-theme="light"] [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] { background: #F0F0F0 !important; border-color: #E0E0E0 !important; }
 [data-theme="light"] [data-testid="stKey-bottom_wrap"] div[data-testid="stKey-bar_pill"] input { color: black !important; }
@@ -307,7 +294,6 @@ for idx, a in enumerate(list(st.session_state.attachments)):
     with c2:
         if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
 
-# ===== BAWAH: UDAH SATUIN SEMUA! =====
 with st.container(key="bottom_wrap"):
     st.markdown('<p class="disclaimer">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
     with st.popover("+"):
@@ -344,7 +330,6 @@ with st.container(key="bottom_wrap"):
                 st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
             st.session_state.up_nonce += 1; st.rerun()
 
-    # FORM BIAR ENTER BISA + CLEAR BIAR KOLOM KOSONG ABIS KIRIM!
     with st.form(key="bar_final", clear_on_submit=True):
         with st.container(key="bar_pill"):
             col_teks,col_kirim=st.columns([6,1])
@@ -377,7 +362,6 @@ if kirim and (prompt or st.session_state.attachments):
             chat_bersih=[{"role":m["role"],"content":m["content"]} for m in st.session_state.chat]
             jawaban=tanya_teks([{"role":"system","content":system}]+chat_bersih+([{"role":"user","content":full}] if atts else []))
     st.session_state.chat.append({"role":"assistant","content":jawaban})
-    st.session_state.chat_count+=1; simpan_ke_history()
-    if "input_teks" in st.session_state:
-        st.session_state["input_teks"] = ""
+    st.session_state.chat_count+=1
+    simpan_ke_history()
     st.rerun()

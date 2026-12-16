@@ -11,7 +11,7 @@ supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 # ===== SAKLAR MAINTENANCE! =====
 # True = Maintenance NYALA, False = Maintenance MATI
-MAINTENANCE_MODE = True
+MAINTENANCE_MODE = False
 
 if MAINTENANCE_MODE:
     # ===== LOGO LINGKARAN + EFEK BIRU + GAK KEPOTONG + NGIKUTIN TEMA! =====

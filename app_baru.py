@@ -1,8 +1,6 @@
 # ===== ARZY-AI =====
 # BY. ARZY-PROJECT
 # ARZY_ANGKASA
-# @MHMD.PUTRA19
-
 import os
 import streamlit as st
 import requests
@@ -48,7 +46,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { posit
 section[data-testid="stSidebar"] > div { opacity: 1 !important; visibility: visible !important; }
 [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { opacity: 1 !important; visibility: visible !important; display: flex !important; }
 
-/* ===== BAR FORM ===== */
+/* ===== BAR FORM NYATU! ENTER BISA KIRIM! ===== */
 [data-testid="stForm"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px !important; margin:0px 10px !important; overflow:hidden !important; }
 [data-testid="stForm"] div[data-testid="stHorizontalBlock"] { gap:0px !important; padding:0px !important; margin:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
 [data-testid="stForm"] div[data-testid="column"] { padding:0px !important; margin:0px !important; gap:0px !important; }
@@ -57,6 +55,18 @@ section[data-testid="stSidebar"] > div { opacity: 1 !important; visibility: visi
 [data-testid="stForm"] input { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:16px !important; padding:0px 8px !important; margin:0px !important; }
 [data-testid="stForm"] input::placeholder { color:var(--text-color) !important; opacity:0.55; }
 [data-testid="stForm"] button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
+
+/* ===== FIX KHUSUS HP! BIAR GAK NUMPUK! ===== */
+@media (max-width: 768px) {
+  [data-testid="stForm"] { margin: 0px 8px !important; padding: 5px 5px !important; border-radius: 999px !important; display: flex !important; }
+  [data-testid="stForm"] div[data-testid="stHorizontalBlock"] { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 0px !important; width: 100% !important; align-items: center !important; }
+  [data-testid="stForm"] div[data-testid="column"] { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; }
+  [data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; width: auto !important; min-width: 0px !important; max-width: none !important; }
+  [data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex: 0 0 40px !important; width: 40px !important; min-width: 40px !important; max-width: 40px !important; }
+  [data-testid="stForm"] input { width: 100% !important; min-width: 0px !important; font-size: 15px !important; }
+  [data-testid="stForm"] button { width: 36px !important; height: 36px !important; min-width: 36px !important; flex-shrink: 0 !important; }
+  [data-testid="stPopover"] > button { padding: 4px 10px !important; }
+}
 </style>
 """, unsafe_allow_html=True)
 

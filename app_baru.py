@@ -1,6 +1,8 @@
 # ===== ARZY-AI =====
 # BY. ARZY-PROJECT
 # ARZY_ANGKASA
+# @MHMD.PUTRA19
+
 import os
 import streamlit as st
 import requests
@@ -46,15 +48,15 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { posit
 section[data-testid="stSidebar"] > div { opacity: 1 !important; visibility: visible !important; }
 [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { opacity: 1 !important; visibility: visible !important; display: flex !important; }
 
-/* ===== BAR TEKS + KIRIM NYATU! ===== */
-[data-testid="stKey-bar_final"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px !important; margin:0px 10px !important; overflow:hidden !important; }
-[data-testid="stKey-bar_final"] div[data-testid="stHorizontalBlock"] { gap:0px !important; padding:0px !important; margin:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
-[data-testid="stKey-bar_final"] div[data-testid="column"] { padding:0px !important; margin:0px !important; gap:0px !important; }
-[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(1) { flex:1 1 auto !important; min-width:0px !important; }
-[data-testid="stKey-bar_final"] div[data-testid="column"]:nth-child(2) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
-[data-testid="stKey-bar_final"] input { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:16px !important; padding:0px 8px !important; margin:0px !important; }
-[data-testid="stKey-bar_final"] input::placeholder { color:var(--text-color) !important; opacity:0.55; }
-[data-testid="stKey-bar_final"] button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
+/* ===== BAR FORM ===== */
+[data-testid="stForm"] { background: var(--secondary-background-color) !important; border:1px solid var(--border-color) !important; border-radius:999px !important; padding:6px 6px !important; margin:0px 10px !important; overflow:hidden !important; }
+[data-testid="stForm"] div[data-testid="stHorizontalBlock"] { gap:0px !important; padding:0px !important; margin:0px !important; flex-wrap:nowrap !important; align-items:center !important; }
+[data-testid="stForm"] div[data-testid="column"] { padding:0px !important; margin:0px !important; gap:0px !important; }
+[data-testid="stForm"] div[data-testid="column"]:nth-child(1) { flex:1 1 auto !important; min-width:0px !important; }
+[data-testid="stForm"] div[data-testid="column"]:nth-child(2) { flex:0 0 42px !important; max-width:42px !important; min-width:42px !important; }
+[data-testid="stForm"] input { background:transparent !important; color:var(--text-color) !important; border:none !important; box-shadow:none !important; font-size:16px !important; padding:0px 8px !important; margin:0px !important; }
+[data-testid="stForm"] input::placeholder { color:var(--text-color) !important; opacity:0.55; }
+[data-testid="stForm"] button { background:#2B7FFF !important; color:white !important; border:none !important; border-radius:50% !important; width:38px !important; height:38px !important; padding:0px !important; margin:0px !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -341,13 +343,13 @@ with st.popover("+"):
             st.session_state.file_teks = f"Isi dokumen {up_dok.name}:\n{teks[:8000]}"
         st.success(f"{up_dok.name} terbaca! Tinggal ketik pertanyaan!"); st.rerun()
 
-# ===== BAR TEKS + KIRIM NYATU! =====
-with st.container(key="bar_final"):
+# ===== BAR NYATU + ENTER BISA KIRIM! =====
+with st.form(key="bar_final", clear_on_submit=True):
     col_teks, col_kirim = st.columns([6, 1])
     with col_teks:
         prompt = st.text_input("", placeholder="Kirim pesan ke ARZY AI...", label_visibility="collapsed", key="input_teks")
     with col_kirim:
-        kirim = st.button("➤", key="btn_final", use_container_width=True)
+        kirim = st.form_submit_button("➤", use_container_width=True)
 
 teks_dari_mic = ""
 if 'audio' in locals() and audio is not None:

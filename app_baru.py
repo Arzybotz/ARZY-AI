@@ -77,11 +77,20 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 [data-testid="stChatInput"] button { background: #2B7FFF !important; color: white !important; border-radius: 50% !important; }
 [data-testid="stKey-bottom_wrap"] { width:100% !important; max-width: 720px !important; margin: 0 auto !important; box-sizing:border-box !important; padding:0px 10px 12px 10px !important; }
 [data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; }
+
+/* ===== CUMA INI YANG DIUBAH! + NYA TURUNIN PAS DI ATAS KOLOM PESAN, POJOK KIRI! ===== */
+[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] {
+  position: fixed !important;
+  bottom: 88px !important;
+  left: 12px !important;
+  z-index: 999999 !important;
+  margin: 0px !important;
+}
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
   background: var(--secondary-background-color) !important; border: 1px solid var(--border-color) !important; color: var(--text-color) !important;
-  border-radius: 10px !important; padding: 4px 10px !important; margin: 0px 0px 10px 0px !important; width: 58px !important; height: 38px !important; min-width: 58px !important;
+  border-radius: 50% !important; padding: 0px !important; margin: 0px !important; width: 42px !important; height: 42px !important; min-width: 42px !important; font-size: 20px !important;
 }
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "v" !important; font-size: 10px !important; opacity: 0.7 !important; margin-left: 2px !important; }
+[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "" !important; }
 </style>
 """, unsafe_allow_html=True)
 

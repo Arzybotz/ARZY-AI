@@ -9,6 +9,7 @@ GROQ_KEY = os.getenv("GROQ_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
+# ===== SAKLAR MAINTENANCE! =====
 MAINTENANCE_MODE = False
 
 if MAINTENANCE_MODE:
@@ -66,55 +67,21 @@ section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { displ
 h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; word-break:break-word !important; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
-.block-container { padding-top:60px !important; padding-bottom:110px !important; max-width: 800px !important; margin: 0 auto !important; }
+.block-container { padding-top:60px !important; padding-bottom:10px !important; max-width: 800px !important; margin: 0 auto !important; }
 .stAppDeployButton, div[data-testid="stAppDeployButton"] { display:none !important; }
 [data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; }
 
-/* ===== + PINDAH KE BAWAH! DI TITIK MERAH! SEBELAH KIRI KOLOM CHAT! ===== */
-[data-testid="stKey-bottom_wrap"] {
-  position: fixed !important;
-  bottom: 0px !important;
-  left: 0px !important;
-  right: 0px !important;
-  z-index: 999999 !important;
-  background: var(--background-color) !important;
-  padding: 0px 10px 10px 10px !important;
-}
-[data-testid="stKey-bottom_wrap"] .disclaimer {
-  text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important;
-}
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] {
-  position: fixed !important;
-  bottom: 28px !important;
-  left: 12px !important;
-  z-index: 1000000 !important;
-}
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
-  background: var(--secondary-background-color) !important;
-  border: 1px solid var(--border-color) !important;
-  color: var(--text-color) !important;
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  border-radius: 50% !important;
-  font-size: 20px !important;
-  font-weight: 600 !important;
-  padding: 0px !important;
-  margin: 0px !important;
-  box-shadow: none !important;
-}
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "" !important; }
-/* Kolom chatnya digeser ke kanan dikit, biar gak ketutup tombol + ! */
-[data-testid="stChatInput"] {
-  margin-left: 52px !important;
-  width: calc(100% - 62px) !important;
-  max-width: none !important;
-}
-[data-testid="stChatInput"] > div { border-radius: 24px !important; }
+/* ===== INI KUNCINYA! CHAT_INPUT BAWAAN STREAMLIT! TOMBOLNYA UDAH DI KANAN DARI SONONYA! ===== */
+[data-testid="stChatInput"] { width: 100% !important; max-width: 720px !important; margin: 0 auto !important; }
 [data-testid="stChatInput"] textarea { font-size: 16px !important; }
 [data-testid="stChatInput"] button { background: #2B7FFF !important; color: white !important; border-radius: 50% !important; }
-[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #F0F0F0 !important; border-color: #E0E0E0 !important; color: black !important; }
-[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #262730 !important; border-color: #3A3A3A !important; color: white !important; }
+[data-testid="stKey-bottom_wrap"] { width:100% !important; max-width: 720px !important; margin: 0 auto !important; box-sizing:border-box !important; padding:0px 10px 12px 10px !important; }
+[data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; }
+[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
+  background: var(--secondary-background-color) !important; border: 1px solid var(--border-color) !important; color: var(--text-color) !important;
+  border-radius: 10px !important; padding: 4px 10px !important; margin: 0px 0px 10px 0px !important; width: 58px !important; height: 38px !important; min-width: 58px !important;
+}
+[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "v" !important; font-size: 10px !important; opacity: 0.7 !important; margin-left: 2px !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -313,7 +280,7 @@ for idx, a in enumerate(list(st.session_state.attachments)):
     with c2:
         if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
 
-# ===== BAGIAN BAWAH UDAH DIPASANG! + DI BAWAH TITIK MERAH! =====
+# ===== BAGIAN BAWAH BARU! PAKE chat_input! TOMBOLNYA OTOMATIS DI KANAN! =====
 with st.container(key="bottom_wrap"):
     st.markdown('<p class="disclaimer">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
     with st.popover("+"):
@@ -349,18 +316,25 @@ with st.container(key="bottom_wrap"):
                 except: teks_dok=""
                 st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
             st.session_state.up_nonce += 1; st.rerun()
+
+    # Tombol kirim file doang (kalo user cuma upload file tanpa ketik)
     if st.session_state.attachments:
         if st.button("➤ Kirim Lampiran", use_container_width=True, type="primary"):
-            prompt = ""; kirim = True
+            prompt = ""
+            kirim = True
         else:
-            prompt = None; kirim = False
+            prompt = None
+            kirim = False
     else:
-        prompt = None; kirim = False
+        prompt = None
+        kirim = False
 
+# chat_input bawaan Streamlit - tombolnya udah di kanan dari sononya!
 _ph = "Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
 _chat_prompt = st.chat_input(_ph)
 if _chat_prompt:
-    prompt = _chat_prompt; kirim = True
+    prompt = _chat_prompt
+    kirim = True
 
 if kirim and (prompt or st.session_state.attachments):
     atts=list(st.session_state.attachments)

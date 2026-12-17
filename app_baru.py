@@ -78,19 +78,61 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 [data-testid="stKey-bottom_wrap"] { width:100% !important; max-width: 720px !important; margin: 0 auto !important; box-sizing:border-box !important; padding:0px 10px 12px 10px !important; }
 [data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; }
 
-/* ===== CUMA INI YANG DIUBAH! + NYA TURUNIN PAS DI ATAS KOLOM PESAN, POJOK KIRI! ===== */
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] {
-  position: fixed !important;
-  bottom: 88px !important;
-  left: 12px !important;
-  z-index: 999999 !important;
-  margin: 0px !important;
-}
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
-  background: var(--secondary-background-color) !important; border: 1px solid var(--border-color) !important; color: var(--text-color) !important;
-  border-radius: 50% !important; padding: 0px !important; margin: 0px !important; width: 42px !important; height: 42px !important; min-width: 42px !important; font-size: 20px !important;
-}
-[data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "" !important; }
+# ===== BAWAH BARU! + NYA PAKE BUTTON! =====
+# Kalo + dipencet, munculin menu file di atas kolom pesan!
+if "show_plus" not in st.session_state: st.session_state.show_plus=False
+
+# Ini tombol + nya! Ada key-nya, jadi CSS-nya nempel!
+if st.button("+", key="plus_btn"):
+    st.session_state.show_plus = not st.session_state.show_plus
+    st.rerun()
+
+# Kalo + nya kebuka, tampilin menu file-nya!
+if st.session_state.show_plus:
+    with st.container():
+        st.markdown("**Buka File**")
+        up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key=f"plus_gambar_{st.session_state.up_nonce}")
+        up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx","pptx"], key=f"plus_dok_{st.session_state.up_nonce}")
+        if st.button("📸 Kamera", use_container_width=True): st.session_state.show_camera=True; st.session_state.show_plus=False; st.rerun()
+        with st.popover("🎤 Suara / VN"):
+            audio=st.audio_input("Ngomong di sini!", key="mic_input")
+            if audio is not None:
+                with st.spinner("Dengerin suara kamu..."):
+                    try:
+                        r=requests.post("https://api.groq.com/openai/v1/audio/transcriptions", headers={"Authorization":f"Bearer {GROQ_KEY}"}, files={"file":("suara.wav",audio.getvalue())}, data={"model":"whisper-large-v3"}, timeout=60)
+                        teks_vn=r.json().get("text","")
+                        if teks_vn and not any(a.get("teks")==teks_vn for a in st.session_state.attachments):
+                            st.session_state.attachments.append({"type":"vn","nama":"voice-note.wav","teks":teks_vn})
+                        st.session_state.up_nonce += 1; st.session_state.show_plus=False; st.rerun()
+                    except: st.error("Mic gagal! Izinkan mic di browser HP kamu dulu!")
+        if up_gambar is not None:
+            if not any(a.get("nama")==up_gambar.name for a in st.session_state.attachments):
+                st.session_state.attachments.append({"type":"gambar","nama":up_gambar.name,"b64":base64.b64encode(up_gambar.getvalue()).decode()})
+            st.session_state.up_nonce += 1; st.session_state.show_plus=False; st.rerun()
+        if up_dok is not None:
+            if not any(a.get("nama")==up_dok.name for a in st.session_state.attachments):
+                teks_dok=""
+                try:
+                    if up_dok.type=="application/pdf":
+                        import PyPDF2
+                        pdf=PyPDF2.PdfReader(up_dok)
+                        for p in pdf.pages[:10]: teks_dok+=p.extract_text() or ""
+                    else: teks_dok=up_dok.read().decode("utf-8", errors="ignore")
+                except: teks_dok=""
+                st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
+            st.session_state.up_nonce += 1; st.session_state.show_plus=False; st.rerun()
+        if st.button("✖️ Tutup"): st.session_state.show_plus=False; st.rerun()
+
+# Tombol kirim file doang (kalo user cuma upload file tanpa ketik)
+if st.session_state.attachments:
+    if st.button("➤ Kirim Lampiran", use_container_width=True, type="primary"):
+        prompt = ""; kirim = True
+    else:
+        prompt = None; kirim = False
+else:
+    prompt = None; kirim = False
+
+st.markdown('<p style="text-align:center;font-size:12px;opacity:0.6;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
 </style>
 """, unsafe_allow_html=True)
 

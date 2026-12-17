@@ -10,21 +10,16 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 # ===== SAKLAR MAINTENANCE! =====
-# True = Maintenance NYALA, False = Maintenance MATI
-MAINTENANCE_MODE = True
+MAINTENANCE_MODE = False
 
 if MAINTENANCE_MODE:
-    # ===== LOGO LINGKARAN + EFEK BIRU + GAK KEPOTONG + NGIKUTIN TEMA! =====
-    # Coba logo baru dulu, kalo gak ada pake logo lama!
     logo_html = '<div style="font-size:80px;">🤖</div>'
     for _logo_file in ["logo_baru.png", "logo.png.jpeg", "logo.png"]:
         try:
             with open(_logo_file,"rb") as f: b64_logo = base64.b64encode(f.read()).decode()
-            # PENTING: Pake contain + height:auto! JANGAN pake cover + 110x110 lagi biar gak kepotong!
             logo_html = f'<img src="data:image/png;base64,{b64_logo}" style="width:180px;max-width:85vw;height:auto;object-fit:contain;display:block;margin:0 auto;">'
             break
-        except:
-            continue
+        except: continue
     try:
         with open("robot.png","rb") as f: b64_robot = base64.b64encode(f.read()).decode()
         robot_html = f'<img src="data:image/png;base64,{b64_robot}" style="width:200px;height:200px;object-fit:contain;" class="robot-img">'
@@ -54,8 +49,7 @@ if MAINTENANCE_MODE:
         <p class="maint-kecil">- Tim ARZY-PROJECT -</p>
     </div>
     """, unsafe_allow_html=True)
-    if st.button("🔄 Cek Lagi", use_container_width=True):
-        st.rerun()
+    if st.button("🔄 Cek Lagi", use_container_width=True): st.rerun()
     st.stop()
 
 st.markdown("""
@@ -70,101 +64,24 @@ st.markdown("""
 [data-testid="stHeader"] { background: transparent !important; visibility: visible !important; display: block !important; }
 [data-testid="collapsedControl"] { display: flex !important; visibility: visible !important; opacity: 1 !important; position: fixed !important; top: 10px !important; left: 10px !important; z-index: 999999 !important; background: var(--secondary-background-color) !important; color: var(--text-color) !important; border: 1px solid var(--border-color) !important; border-radius: 8px !important; width: 36px !important; height: 36px !important; align-items: center !important; justify-content: center !important; }
 section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] { display: flex !important; visibility: visible !important; opacity: 1 !important; }
-[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] { gap: 4px !important; flex-wrap: nowrap !important; align-items: center !important; }
-[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(1) { flex: 1 1 auto !important; min-width: 0px !important; }
-[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(2) { flex: 0 0 36px !important; min-width: 36px !important; max-width: 36px !important; }
-[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div[data-testid="column"]:nth-child(2) button { width: 36px !important; min-width: 36px !important; padding: 0px !important; }
 h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 .user-bubble { background:#2B7FFF !important; color:white !important; padding:12px 16px; border-radius:20px 20px 4px 20px; margin-left:25%; margin-bottom:8px; word-break:break-word !important; }
 .ai-text { padding:10px 5px; line-height:1.6; margin-bottom:5px; }
 .block-container { padding-top:60px !important; padding-bottom:10px !important; max-width: 800px !important; margin: 0 auto !important; }
 .stAppDeployButton, div[data-testid="stAppDeployButton"] { display:none !important; }
 [data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; }
-[data-testid="stKey-bottom_wrap"] { width:100% !important; max-width: 720px !important; margin: 0 auto !important; box-sizing:border-box !important; padding:0px 10px 12px 10px !important; overflow:visible !important; display:block !important; }
-[data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; width:100% !important; }
+
+/* ===== INI KUNCINYA! CHAT_INPUT BAWAAN STREAMLIT! TOMBOLNYA UDAH DI KANAN DARI SONONYA! ===== */
+[data-testid="stChatInput"] { width: 100% !important; max-width: 720px !important; margin: 0 auto !important; }
+[data-testid="stChatInput"] textarea { font-size: 16px !important; }
+[data-testid="stChatInput"] button { background: #2B7FFF !important; color: white !important; border-radius: 50% !important; }
+[data-testid="stKey-bottom_wrap"] { width:100% !important; max-width: 720px !important; margin: 0 auto !important; box-sizing:border-box !important; padding:0px 10px 12px 10px !important; }
+[data-testid="stKey-bottom_wrap"] .disclaimer { text-align:center !important; font-size:12px !important; opacity:0.6 !important; margin-bottom:8px !important; }
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button {
-  background: var(--secondary-background-color) !important;
-  border: 1px solid var(--border-color) !important;
-  color: var(--text-color) !important;
-  border-radius: 10px !important;
-  font-size: 18px !important;
-  font-weight: 600 !important;
-  padding: 4px 10px !important;
-  margin: 0px 0px 10px 0px !important;
-  width: 58px !important;
-  height: 38px !important;
-  min-width: 58px !important;
-  box-shadow: none !important;
+  background: var(--secondary-background-color) !important; border: 1px solid var(--border-color) !important; color: var(--text-color) !important;
+  border-radius: 10px !important; padding: 4px 10px !important; margin: 0px 0px 10px 0px !important; width: 58px !important; height: 38px !important; min-width: 58px !important;
 }
 [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button::after { content: "v" !important; font-size: 10px !important; opacity: 0.7 !important; margin-left: 2px !important; }
-
-/* ===== TOMBOL BIRU DI KANAN DALEM PIL! DI LINGKARAN MERAH! GAK PAKE COLUMNS! ===== */
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] {
-  background: var(--secondary-background-color) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 14px !important;
-  padding: 8px 8px 8px 12px !important;
-  margin: 0px !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-}
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] > div {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 8px !important;
-  width: 100% !important;
-}
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] div[data-testid="stTextInput"] {
-  flex: 1 1 auto !important;
-  min-width: 0px !important;
-}
-[data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input {
-  background: transparent !important;
-  border: none !important;
-  color: var(--text-color) !important;
-  font-size: 16px !important;
-  padding: 8px 4px !important;
-  height: 38px !important;
-  box-shadow: none !important;
-  width: 100% !important;
-}
-[data-testid="stKey-bottom_wrap"] div[data-testid="stFormSubmitButton"] {
-  flex: 0 0 34px !important;
-  min-width: 34px !important;
-  margin: 0px !important;
-}
-div[data-testid="stFormSubmitButton"] > button {
-  background: #2B7FFF !important;
-  background-color: #2B7FFF !important;
-  color: white !important;
-  border: none !important;
-  border-radius: 50% !important;
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  max-width: 34px !important;
-  font-size: 16px !important;
-  padding: 0px !important;
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-div[data-testid="stFormSubmitButton"] > button p { color: white !important; font-size: 16px !important; }
-[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #F0F0F0 !important; border-color: #E0E0E0 !important; color: black !important; }
-[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: #F0F0F0 !important; border-color: #E0E0E0 !important; }
-[data-theme="light"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { color: black !important; }
-[data-theme="light"] div[data-testid="stFormSubmitButton"] > button { background: #2B7FFF !important; background-color: #2B7FFF !important; }
-[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stPopover"] > button { background: #262730 !important; border-color: #3A3A3A !important; color: white !important; }
-[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] { background: #262730 !important; border-color: #3A3A3A !important; }
-[data-theme="dark"] [data-testid="stKey-bottom_wrap"] [data-testid="stForm"] input { color: white !important; }
-[data-theme="dark"] div[data-testid="stFormSubmitButton"] > button { background: #4D9FFF !important; background-color: #4D9FFF !important; }
-@media (max-width: 768px) {
-  .block-container { max-width: 100% !important; }
-  [data-testid="stKey-bottom_wrap"] { max-width: 100% !important; padding: 0px 8px 10px 8px !important; }
-}
 </style>
 """, unsafe_allow_html=True)
 
@@ -174,8 +91,7 @@ for k,v in {"chat_count":0,"show_register":False,"show_login":False,"show_lupa":
 _uniq=[]; _seen=set()
 for _a in st.session_state.attachments:
     _sig=(_a.get("type"), _a.get("nama"))
-    if _sig not in _seen:
-        _seen.add(_sig); _uniq.append(_a)
+    if _sig not in _seen: _seen.add(_sig); _uniq.append(_a)
 st.session_state.attachments=_uniq
 
 def simpan_ke_history():
@@ -364,6 +280,7 @@ for idx, a in enumerate(list(st.session_state.attachments)):
     with c2:
         if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
 
+# ===== BAGIAN BAWAH BARU! PAKE chat_input! TOMBOLNYA OTOMATIS DI KANAN! =====
 with st.container(key="bottom_wrap"):
     st.markdown('<p class="disclaimer">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
     with st.popover("+"):
@@ -400,11 +317,24 @@ with st.container(key="bottom_wrap"):
                 st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
             st.session_state.up_nonce += 1; st.rerun()
 
-    # ===== INI YANG BARU! GAK PAKE COLUMNS + GAK PAKE bar_pill! TOMBOL DI KANAN! =====
-    with st.form(key="bar_final", clear_on_submit=True):
-        ph="Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
-        prompt=st.text_input("", placeholder=ph, label_visibility="collapsed", key="input_teks")
-        kirim=st.form_submit_button("➤")
+    # Tombol kirim file doang (kalo user cuma upload file tanpa ketik)
+    if st.session_state.attachments:
+        if st.button("➤ Kirim Lampiran", use_container_width=True, type="primary"):
+            prompt = ""
+            kirim = True
+        else:
+            prompt = None
+            kirim = False
+    else:
+        prompt = None
+        kirim = False
+
+# chat_input bawaan Streamlit - tombolnya udah di kanan dari sononya!
+_ph = "Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
+_chat_prompt = st.chat_input(_ph)
+if _chat_prompt:
+    prompt = _chat_prompt
+    kirim = True
 
 if kirim and (prompt or st.session_state.attachments):
     atts=list(st.session_state.attachments)

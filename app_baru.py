@@ -49,7 +49,6 @@ if MAINTENANCE_MODE:
     if st.button("🔄 Cek Lagi", use_container_width=True): st.rerun()
     st.stop()
 
-# ===== CSS UDAH BERSIH! GAK ADA PYTHON LAGI DI DALEM <style>! =====
 st.markdown("""
 <style>
 .stApp, .block-container { background-color: var(--background-color) !important; }
@@ -68,34 +67,102 @@ h1 { font-size: clamp(20px, 6vw, 28px) !important; }
 .block-container { padding-top:60px !important; padding-bottom:160px !important; max-width: 800px !important; margin: 0 auto !important; }
 .stAppDeployButton, div[data-testid="stAppDeployButton"] { display:none !important; }
 [data-testid="stStatusWidget"], [data-testid="stDecoration"], footer { display:none !important; }
-[data-testid="stChatInput"] { width: 100% !important; max-width: 720px !important; margin: 0 auto !important; }
-[data-testid="stChatInput"] textarea { font-size: 16px !important; }
-[data-testid="stChatInput"] button { background: #2B7FFF !important; color: white !important; border-radius: 50% !important; }
 
-/* ===== + UDAH BENER! DI ATAS KOLOM PESAN, POJOK KIRI! ===== */
-div[data-testid="stKey-plus_btn"], div.st-key-plus_btn {
+/* ===== 1 PIL! + | KETIK | KIRIM! ===== */
+[data-testid="stKey-bottom_bar"] {
   position: fixed !important;
-  bottom: 88px !important;
+  bottom: 12px !important;
   left: 12px !important;
-  z-index: 9999999 !important;
-  width: 42px !important;
-  height: 42px !important;
-}
-div[data-testid="stKey-plus_btn"] button, div.st-key-plus_btn button {
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  border-radius: 50% !important;
-  font-size: 20px !important;
-  padding: 0px !important;
+  right: 12px !important;
+  max-width: 720px !important;
+  margin: 0 auto !important;
+  z-index: 999999 !important;
   background: var(--secondary-background-color) !important;
   border: 1px solid var(--border-color) !important;
+  border-radius: 28px !important;
+  padding: 6px 6px 6px 6px !important;
+  box-shadow: 0px 4px 16px rgba(0,0,0,0.12) !important;
+}
+[data-testid="stKey-bottom_bar"] [data-testid="stTextInput"] input {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
   color: var(--text-color) !important;
+  font-size: 16px !important;
+  padding: 12px 8px !important;
+}
+[data-testid="stKey-bottom_bar"] [data-testid="stTextInput"] label { display: none !important; }
+[data-testid="stKey-bottom_bar"] [data-testid="stTextInput"] > div { border: none !important; background: transparent !important; }
+[data-testid="stKey-bottom_bar"] button {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  border-radius: 50% !important;
+  font-size: 20px !important;
+  color: var(--text-color) !important;
+}
+[data-testid="stKey-bottom_bar"] [data-testid="stKey-send_btn"] button {
+  background: #2B7FFF !important;
+  color: white !important;
+  width: 44px !important;
+}
+
+/* ===== KHUSUS HP! BIAR PIL-NYA PERSIS KAYAK FOTO! UDAH DIPASANG! ===== */
+@media (max-width: 768px) {
+  [data-testid="stKey-bottom_bar"] {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    background: #2B2B2B !important;
+    border: none !important;
+    border-radius: 30px !important;
+    padding: 6px 6px 6px 10px !important;
+    box-shadow: 0px 4px 20px rgba(0,0,0,0.4) !important;
+  }
+  [data-testid="stKey-bottom_bar"] [data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 0px !important;
+    align-items: center !important;
+  }
+  [data-testid="stKey-bottom_bar"] [data-testid="column"] {
+    flex: none !important;
+    min-width: 0px !important;
+    padding: 0px !important;
+  }
+  [data-testid="stKey-bottom_bar"] [data-testid="column"]:nth-child(1) { width: 40px !important; }
+  [data-testid="stKey-bottom_bar"] [data-testid="column"]:nth-child(2) { flex: 1 !important; }
+  [data-testid="stKey-bottom_bar"] [data-testid="column"]:nth-child(3) { width: 48px !important; }
+  [data-testid="stKey-bottom_bar"] button {
+    background: transparent !important;
+    color: white !important;
+    font-size: 22px !important;
+    height: 44px !important;
+  }
+  [data-testid="stKey-bottom_bar"] [data-testid="stTextInput"] input {
+    background: transparent !important;
+    color: white !important;
+    font-size: 16px !important;
+  }
+  [data-testid="stKey-bottom_bar"] [data-testid="stTextInput"] input::placeholder { color: #AAAAAA !important; }
+  [data-testid="stKey-bottom_bar"] [data-testid="stKey-send_btn"] button {
+    background: #2B7FFF !important;
+    color: white !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 50% !important;
+    font-size: 18px !important;
+  }
 }
 </style>
 """, unsafe_allow_html=True)
 
-for k,v in {"chat_count":0,"show_register":False,"show_login":False,"show_lupa":False,"is_guest":True,"user":"Tamu","email":"","otp_kode":"","chat":[],"history":[],"active":-1,"sementara":False,"open_gambar":False,"show_camera":False,"show_lainnya":False,"show_pustaka":False,"attachments":[],"up_nonce":0,"show_plus":False}.items():
+for k,v in {"chat_count":0,"show_register":False,"show_login":False,"show_lupa":False,"is_guest":True,"user":"Tamu","email":"","otp_kode":"","chat":[],"history":[],"active":-1,"sementara":False,"open_gambar":False,"show_camera":False,"show_lainnya":False,"show_pustaka":False,"attachments":[],"up_nonce":0,"show_plus":False,"input_teks":""}.items():
     if k not in st.session_state: st.session_state[k]=v
 _uniq=[]; _seen=set()
 for _a in st.session_state.attachments:
@@ -266,21 +333,8 @@ if st.session_state.show_camera:
             st.session_state.attachments.append({"type":"gambar","nama":"foto-kamera.jpg","b64":base64.b64encode(foto_cam.getvalue()).decode()})
         st.session_state.show_camera=False; st.rerun()
     if st.button("❌ Tutup Kamera"): st.session_state.show_camera=False; st.rerun()
-for idx, a in enumerate(list(st.session_state.attachments)):
-    c1,c2=st.columns([6,1])
-    with c1:
-        if a["type"]=="file": st.markdown(f"""<div style="background:var(--secondary-background-color);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;margin-bottom:6px;">📄 <b>{a["nama"]}</b> • Siap dikirim!</div>""", unsafe_allow_html=True)
-        elif a["type"]=="gambar": st.markdown(f"""<div style="background:var(--secondary-background-color);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;margin-bottom:6px;">🖼️ <b>{a["nama"]}</b> • Siap dikirim!</div>""", unsafe_allow_html=True)
-        elif a["type"]=="vn": st.markdown(f"""<div style="background:var(--secondary-background-color);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;margin-bottom:6px;">🎤 <b>{a["teks"][:50]}</b> • Siap dikirim!</div>""", unsafe_allow_html=True)
-    with c2:
-        if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
-
-# ===== BAWAH UDAH BENER! + NYA DI SINI, BUKAN DI DALEM CSS LAGI! =====
-if st.button("+", key="plus_btn"):
-    st.session_state.show_plus = not st.session_state.show_plus
-    st.rerun()
 if st.session_state.show_plus:
-    st.markdown("**Buka File**")
+    st.markdown("### 📂 Buka File")
     up_gambar = st.file_uploader("🖼️ Gambar", type=["png","jpg","jpeg"], key=f"plus_gambar_{st.session_state.up_nonce}")
     up_dok = st.file_uploader("📄 Dokumen", type=["pdf","txt","docx","pptx"], key=f"plus_dok_{st.session_state.up_nonce}")
     if st.button("📸 Kamera", use_container_width=True): st.session_state.show_camera=True; st.session_state.show_plus=False; st.rerun()
@@ -311,19 +365,31 @@ if st.session_state.show_plus:
             except: teks_dok=""
             st.session_state.attachments.append({"type":"file","nama":up_dok.name,"teks":teks_dok[:10000]})
         st.session_state.up_nonce += 1; st.session_state.show_plus=False; st.rerun()
-    if st.button("✖️ Tutup"): st.session_state.show_plus=False; st.rerun()
-if st.session_state.attachments:
-    if st.button("➤ Kirim Lampiran", use_container_width=True, type="primary"):
-        prompt = ""; kirim = True
-    else:
-        prompt = None; kirim = False
-else:
-    prompt = None; kirim = False
-st.markdown('<p style="text-align:center;font-size:12px;opacity:0.6;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
-_ph = "Deskripsikan file ini..." if st.session_state.attachments else "Kirim pesan ke ARZY AI..."
-_chat_prompt = st.chat_input(_ph)
-if _chat_prompt:
-    prompt = _chat_prompt; kirim = True
+    if st.button("✖️ Tutup Menu"): st.session_state.show_plus=False; st.rerun()
+for idx, a in enumerate(list(st.session_state.attachments)):
+    c1,c2=st.columns([6,1])
+    with c1:
+        if a["type"]=="file": st.markdown(f"""<div style="background:var(--secondary-background-color);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;margin-bottom:6px;">📄 <b>{a["nama"]}</b> • Siap dikirim!</div>""", unsafe_allow_html=True)
+        elif a["type"]=="gambar": st.markdown(f"""<div style="background:var(--secondary-background-color);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;margin-bottom:6px;">🖼️ <b>{a["nama"]}</b> • Siap dikirim!</div>""", unsafe_allow_html=True)
+        elif a["type"]=="vn": st.markdown(f"""<div style="background:var(--secondary-background-color);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;margin-bottom:6px;">🎤 <b>{a["teks"][:50]}</b> • Siap dikirim!</div>""", unsafe_allow_html=True)
+    with c2:
+        if st.button("✖️", key=f"hapus_att_{idx}"): st.session_state.attachments.pop(idx); st.rerun()
+
+# ===== BAR BAWAH 1 PIL! UDAH DIPASANG! =====
+prompt = None; kirim = False
+with st.container(key="bottom_bar"):
+    c_plus, c_teks, c_kirim = st.columns([1, 7, 1])
+    with c_plus:
+        if st.button("+", key="plus_btn", use_container_width=True):
+            st.session_state.show_plus = not st.session_state.show_plus
+            st.rerun()
+    with c_teks:
+        prompt = st.text_input("Ketik", placeholder="Kirim pesan ke ARZY AI...", key="input_teks", label_visibility="collapsed")
+    with c_kirim:
+        if st.button("↑", key="send_btn", use_container_width=True):
+            kirim = True
+    st.markdown('<p style="text-align:center;font-size:12px;opacity:0.6;margin:2px 0 0 0;">ARZY AI bisa membuat kesalahan. Periksa info penting.</p>', unsafe_allow_html=True)
+
 if kirim and (prompt or st.session_state.attachments):
     atts=list(st.session_state.attachments)
     if not prompt and atts:
@@ -334,6 +400,7 @@ if kirim and (prompt or st.session_state.attachments):
     else: teks_kirim=prompt
     st.session_state.chat.append({"role":"user","content":teks_kirim,"attachments":atts})
     st.session_state.attachments=[]
+    st.session_state.input_teks=""
     with st.spinner("ARZY lagi mikir..."):
         img_att=[a for a in atts if a["type"]=="gambar"]
         if img_att: jawaban=tanya_gambar(teks_kirim, img_att[0]["b64"])
